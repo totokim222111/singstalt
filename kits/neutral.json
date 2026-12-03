@@ -1,0 +1,30 @@
+{
+  "id": "neutral",
+  "name": "뉴트럴",
+  "description": "제품 화면, 업무 도구, 대시보드. 꾸밈이 내용을 가리면 안 되는 곳.",
+  "fonts": { "display": "Pretendard", "body": "Pretendard", "mono": "JetBrains Mono" },
+  "colors": {
+    "page": "#FFFFFF",
+    "surface": "#F4F5F7",
+    "ink": "#111418",
+    "muted": "#5B6470",
+    "line": "#E3E6EA",
+    "accent": "#1F4FD8",
+    "accentInk": "#FFFFFF",
+    "danger": "#C2410C"
+  },
+  "numbers": { "unit": 4, "radiusControl": 6, "radiusCard": 8, "gap": 16 },
+  "icons": { "set": "lucide", "strokeWidth": 1.5 },
+  "grid": {
+    "mobile": { "columns": 4, "gutter": 16, "margin": 20 },
+    "desktop": { "columns": 12, "gutter": 24, "margin": 48 }
+  },
+  "prompt": {
+    "style": "Quiet and exact. The interface steps back so the content is what you read: white and very light grey surfaces, near-black text, one blue used sparingly for the main action. Dense where people compare things, roomy where they decide. Sections are separated by hairlines and whitespace; at most one area sits in a quietly bordered panel.",
+    "avoid": [
+      "coloured backgrounds behind whole sections",
+      "more than one filled button on a screen",
+      "icons in front of every list item"
+    ]
+  }
+}

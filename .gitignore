@@ -1,0 +1,10 @@
+node_modules/
+data/
+
+# 공개하지 않는 작업 자료
+.private/
+.claude/
+.codex-briefs/
+experiments/
+evidence/
+design/

@@ -1,0 +1,158 @@
+{
+  "id": "sample-luma-headphones",
+  "name": "LH-900 제품 브로셔",
+  "frames": 5,
+  "operations": 107,
+  "batches": 17,
+  "video": {
+    "width": 1600,
+    "height": 900,
+    "fps": 30,
+    "duration": 63.56666666666667,
+    "bytes": 6076063,
+    "frames": 1907,
+    "capturedFrames": 1771,
+    "psnr": 38.880893354418816
+  },
+  "preview": {
+    "bytes": 9306041,
+    "width": 960,
+    "fps": 12,
+    "duration": 31.75
+  },
+  "posterBytes": 387861,
+  "playback": {
+    "maxBacklog": 27,
+    "threshold": 60,
+    "oversized": [],
+    "omittedEmptyBatches": 0,
+    "initial": {
+      "rendered": 0,
+      "received": 0,
+      "badge": "LIVE",
+      "status": "",
+      "bar": false,
+      "drawing": false
+    },
+    "liveChecks": [
+      {
+        "batch": 1,
+        "time": 1.79756396484375,
+        "badge": "LIVE",
+        "bar": false
+      },
+      {
+        "batch": 2,
+        "time": 2.71343896484375,
+        "badge": "LIVE",
+        "bar": false
+      },
+      {
+        "batch": 3,
+        "time": 3.803267578125,
+        "badge": "LIVE",
+        "bar": false
+      },
+      {
+        "batch": 4,
+        "time": 4.894260498046875,
+        "badge": "LIVE",
+        "bar": false
+      },
+      {
+        "batch": 5,
+        "time": 5.9921962890625,
+        "badge": "LIVE",
+        "bar": false
+      },
+      {
+        "batch": 6,
+        "time": 7.600605712890625,
+        "badge": "LIVE",
+        "bar": false
+      },
+      {
+        "batch": 7,
+        "time": 11.99222412109375,
+        "badge": "LIVE",
+        "bar": false
+      },
+      {
+        "batch": 8,
+        "time": 17.029520263671873,
+        "badge": "LIVE",
+        "bar": false
+      },
+      {
+        "batch": 9,
+        "time": 26.667608154296875,
+        "badge": "LIVE",
+        "bar": false
+      },
+      {
+        "batch": 10,
+        "time": 32.76106616210937,
+        "badge": "LIVE",
+        "bar": false
+      },
+      {
+        "batch": 11,
+        "time": 44.74789501953125,
+        "badge": "LIVE",
+        "bar": false
+      },
+      {
+        "batch": 12,
+        "time": 54.44765747070313,
+        "badge": "LIVE",
+        "bar": false
+      },
+      {
+        "batch": 13,
+        "time": 55.16333374023438,
+        "badge": "LIVE",
+        "bar": false
+      },
+      {
+        "batch": 14,
+        "time": 55.88101708984375,
+        "badge": "LIVE",
+        "bar": false
+      },
+      {
+        "batch": 15,
+        "time": 56.712194091796874,
+        "badge": "LIVE",
+        "bar": false
+      },
+      {
+        "batch": 16,
+        "time": 59.119150390625,
+        "badge": "LIVE",
+        "bar": false
+      },
+      {
+        "batch": 17,
+        "time": 59.843878173828124,
+        "badge": "LIVE",
+        "bar": false
+      }
+    ],
+    "beforeDone": {
+      "rendered": 107,
+      "received": 107,
+      "badge": "LIVE",
+      "status": "공식 이미지 출처",
+      "bar": false,
+      "drawing": false
+    },
+    "done": {
+      "rendered": 107,
+      "received": 107,
+      "badge": "끝남",
+      "status": "제품 브로셔 5장 완성",
+      "bar": true,
+      "drawing": false
+    }
+  }
+}

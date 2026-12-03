@@ -1,0 +1,18 @@
+export const playback = Object.freeze({
+  cursorMin: 80,
+  cursorMax: 260,
+  cursorDistance: 520,
+  appear: 120,
+  drag: 180,
+  typePerGrapheme: 18,
+  typeMax: 600,
+  flight: 240,
+  partReveal: 60,
+  rest: 40,
+  backlog: 60,
+  catchUpFactor: 0.18,
+  follow: 300,
+  overviewIdle: 2000,
+  liveBarIdle: 3000,
+  toast: 4000
+});

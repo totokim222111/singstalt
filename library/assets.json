@@ -1,0 +1,81 @@
+{
+  "sets": [
+    {
+      "id": "lucide",
+      "name": "Lucide",
+      "kind": "icons",
+      "package": "@iconify-json/lucide",
+      "version": "1.2.163",
+      "license": "ISC",
+      "source": "https://github.com/lucide-icons/lucide/blob/main/LICENSE",
+      "count": 2260
+    },
+    {
+      "id": "tabler",
+      "name": "Tabler",
+      "kind": "icons",
+      "package": "@iconify-json/tabler",
+      "version": "1.2.49",
+      "license": "MIT",
+      "source": "https://github.com/tabler/tabler-icons/blob/master/LICENSE",
+      "count": 6947
+    },
+    {
+      "id": "ph",
+      "name": "Phosphor",
+      "kind": "icons",
+      "package": "@iconify-json/ph",
+      "version": "1.2.2",
+      "license": "MIT",
+      "source": "https://github.com/phosphor-icons/core/blob/main/LICENSE",
+      "count": 9161
+    },
+    {
+      "id": "simple-icons",
+      "name": "Simple Icons",
+      "kind": "logos",
+      "package": "@iconify-json/simple-icons",
+      "version": "1.2.105",
+      "license": "CC0-1.0",
+      "source": "https://github.com/simple-icons/simple-icons/blob/develop/LICENSE.md",
+      "count": 3749
+    },
+    {
+      "id": "logos",
+      "name": "SVG Logos",
+      "kind": "logos",
+      "package": "@iconify-json/logos",
+      "version": "1.2.21",
+      "license": "CC0-1.0",
+      "source": "https://raw.githubusercontent.com/gilbarbara/logos/master/LICENSE.txt",
+      "count": 2332
+    },
+    {
+      "id": "fluent-emoji-flat",
+      "name": "Fluent Emoji Flat",
+      "kind": "emoji",
+      "package": "@iconify-json/fluent-emoji-flat",
+      "version": "1.2.6",
+      "license": "MIT",
+      "source": "https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE",
+      "count": 3174
+    },
+    {
+      "id": "flag",
+      "name": "Flag Icons",
+      "kind": "flags",
+      "package": "@iconify-json/flag",
+      "version": "1.2.16",
+      "license": "MIT",
+      "source": "https://github.com/lipis/flag-icons/blob/main/LICENSE",
+      "count": 542
+    }
+  ],
+  "searchTags": {
+    "lucide": {
+      "package": "lucide-static",
+      "version": "1.86.0",
+      "license": "ISC"
+    }
+  }
+}

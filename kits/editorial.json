@@ -1,0 +1,31 @@
+{
+  "id": "editorial",
+  "name": "에디토리얼",
+  "description": "브랜드 이야기, 리포트, 매거진, 긴 글이 중심인 랜딩.",
+  "fonts": { "display": "Noto Serif KR", "body": "Pretendard", "mono": "JetBrains Mono" },
+  "colors": {
+    "page": "#FBFBF9",
+    "surface": "#F1F1EC",
+    "ink": "#16181D",
+    "muted": "#5E636E",
+    "line": "#D9DAD4",
+    "accent": "#D12C1F",
+    "accentInk": "#FFFFFF",
+    "danger": "#8A2C0D"
+  },
+  "numbers": { "unit": 4, "radiusControl": 2, "radiusCard": 0, "gap": 24 },
+  "icons": { "set": "lucide", "strokeWidth": 1.25 },
+  "grid": {
+    "mobile": { "columns": 4, "gutter": 16, "margin": 24 },
+    "desktop": { "columns": 12, "gutter": 32, "margin": 64 }
+  },
+  "prompt": {
+    "style": "Editorial and typographic, like a well-made print magazine brought to the screen. The serif display face carries the page, set large with tight leading; body text runs in a comfortable reading column in the sans. Photographs are large and left alone. Structure comes from columns, generous margins and thin rules. Almost no interface chrome; square corners; a single red used for one or two small marks.",
+    "avoid": [
+      "cream background with a terracotta accent",
+      "newspaper-style rules crowding every block",
+      "drop caps and ornamental dividers",
+      "interface cards around passages of text"
+    ]
+  }
+}

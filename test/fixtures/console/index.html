@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1536">
+<title>브루레터 운영 · 12월 2주차 발송</title>
+<link rel="stylesheet" href="../../../node_modules/pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<style>
+/* 색은 sample.png 픽셀에서 PIL로 측정한 값 */
+:root{
+  --app:#F1F3F6; --plane:#FEFEFE; --ink:#0A0E13; --nav-ink:#1F242B; --icon:#363C43;
+  --sub:#343C46; --head:#333B44; --axis-txt:#3E4550; --muted:#58616C;
+  --line:#E0E3E8; --grid:#DADEE3; --axis:#7A818A; --rail-line:#DDE0E5;
+  --accent:#0F4BD7; --btn:#114DDA; --sel-bg:#DEE9FC; --sel-ink:#0B40CD;
+  --bar:#C6CCD3; --dot-grey:#9DA4AE; --dot-blue:#1551DC; --late:#BA3E08; --dot-late:#B9430A;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1536px;height:1024px;overflow:hidden;background:var(--plane)}
+body{font-family:"Pretendard Variable",Pretendard,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;position:relative}
+.frame{position:relative;width:1536px;height:1024px;overflow:hidden;background:var(--plane)}
+.abs{position:absolute;white-space:nowrap}
+.num{font-variant-numeric:tabular-nums}
+/* 사이드바 */
+.side{position:absolute;left:0;top:0;width:224px;height:1024px;background:var(--app)}
+.brand{left:20px;top:24px;font-size:28px;line-height:32px;font-weight:700;letter-spacing:0.01em}
+.nav{position:absolute;left:12px;width:192px;height:52px;border-radius:6px;color:var(--nav-ink);text-decoration:none;font-size:23px;line-height:52px;font-weight:400}
+.nav .ic{position:absolute;left:16px;top:11px;color:var(--icon)}
+.nav .ic[width="26"]{left:18px;top:13px}
+.nav span{position:absolute;left:66px;top:0}
+.nav.on{background:var(--sel-bg);color:var(--sel-ink);font-weight:700}
+.nav.on .ic{color:var(--sel-ink)}
+/* 머리 */
+.title{left:244px;top:16px;font-size:45px;line-height:52px;font-weight:800;letter-spacing:-0.015em}
+.range{left:1080px;width:200px;top:32px;text-align:right;font-size:23px;line-height:24px;font-weight:450;color:var(--sub);letter-spacing:0.25px}
+.btn{position:absolute;left:1316px;top:20px;width:204px;height:48px;border-radius:6px;background:var(--btn);color:#fff;border:0;font:600 22px/48px "Pretendard Variable",sans-serif;text-align:center}
+.hr{position:absolute;height:1px;background:var(--line)}
+.summary{left:244px;top:112px;font-size:36px;line-height:44px;font-weight:750;letter-spacing:0.4px}
+/* 지표 */
+.kv{font-size:46px;line-height:56px;font-weight:900;top:180px;font-variant-numeric:tabular-nums}
+.kv.prop{font-variant-numeric:normal}
+.kc{font-size:24px;line-height:32px;font-weight:400;top:240px;color:var(--muted);letter-spacing:0.2px}
+.vr{position:absolute;top:188px;width:1px;height:84px;background:var(--line)}
+/* 섹션 제목 */
+.h2{left:244px;font-size:30px;line-height:36px;font-weight:750}
+/* 차트 */
+.yl{left:240px;width:48px;text-align:right;font-size:21px;line-height:24px;font-weight:450;color:var(--axis-txt)}
+.gl{position:absolute;left:300px;width:872px;height:1px;background:var(--grid)}
+.yaxis{position:absolute;left:300px;top:408px;width:1px;height:193px;background:var(--axis)}
+.xaxis{position:absolute;left:300px;top:600px;width:872px;height:1px;background:var(--axis)}
+.plot{position:absolute;left:312px;top:360px;width:852px;height:240px;display:grid;grid-template-columns:repeat(7,1fr)}
+.slot{position:relative;height:240px}
+.bar{position:absolute;bottom:0;left:50%;width:100px;margin-left:-50px;background:var(--bar)}
+.bar.hi{background:var(--accent)}
+.val{position:absolute;left:0;right:0;text-align:center;font-size:21px;line-height:24px;font-weight:400;color:var(--ink)}
+.xl{position:absolute;left:0;right:0;top:244px;text-align:center;font-size:22px;line-height:28px;color:var(--axis-txt)}
+/* 표 */
+table{position:absolute;left:244px;top:725px;width:928px;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:21px;line-height:24px}
+th,td{height:44px;border-bottom:1px solid var(--line);vertical-align:middle;text-align:left;white-space:nowrap;padding:0}
+td{padding-top:3px}
+th{height:43px;font-weight:500;color:var(--head)}
+td{font-weight:400;color:var(--ink)}
+.c1{padding-left:4px} .c3{text-align:right} th.c3{padding-right:6px;text-align:right}
+th.c4{padding-left:36px} td.c4{padding-left:40px} th.c5{padding-left:56px} td.c5{text-align:right;padding-right:32px}
+.dot{display:inline-block;width:12px;height:12px;margin-right:12px;vertical-align:0;background:var(--dot-grey)}
+.done .dot{background:var(--dot-blue)}
+.late{color:var(--late);font-weight:600} .late .dot{background:var(--dot-late)}
+/* 오른쪽 레일 */
+.rail{position:absolute;left:1192px;top:180px;width:332px;height:812px;border:1px solid var(--rail-line);border-radius:8px;background:var(--plane)}
+.rt{left:1212px;top:196px;font-size:28px;line-height:36px;font-weight:700}
+.ri{left:1212px;font-size:22px;line-height:28px;font-weight:400;letter-spacing:0.42px}
+.rl{position:absolute;left:1212px;width:292px;height:1px;background:var(--line)}
+</style>
+</head>
+<body>
+<div class="frame">
+<aside class="side">
+  <div class="abs brand">브루레터 운영</div>
+  <nav><a class="nav on" style="top:96px"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg><span>발송</span></a><a class="nav" style="top:152px"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg><span>구독자</span></a><a class="nav" style="top:212px"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M10.165 6.598C9.954 7.478 9.64 8.36 9 9s-1.521.954-2.402 1.165A6 6 0 0 0 8 22c7.732 0 14-6.268 14-14a6 6 0 0 0-11.835-1.402"/><path d="M5.341 10.62a4 4 0 1 0 5.279-5.28"/></svg><span>원두</span></a><a class="nav" style="top:272px"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 16h.01"/><path d="M16 16h.01"/><path d="M3 19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8.5a.5.5 0 0 0-.769-.422l-4.462 2.844A.5.5 0 0 1 15 10.5v-2a.5.5 0 0 0-.769-.422L9.77 10.922A.5.5 0 0 1 9 10.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"/><path d="M8 16h.01"/></svg><span>로스터리</span></a><a class="nav" style="top:332px"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg><span>정산</span></a><a class="nav" style="top:940px"><svg class="ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" ><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg><span>설정</span></a></nav>
+</aside>
+<main>
+  <h1 class="abs title">12월 2주차 발송</h1>
+  <div class="abs range num">12.07 – 12.13</div>
+  <button class="btn">발송 목록 내보내기</button>
+  <div class="hr" style="left:244px;top:88px;width:1280px"></div>
+  <p class="abs summary">1,284건 중 783건이 로스팅을 마쳤고, 7건은 도착이 늦을 수 있습니다.</p>
+  <div class="abs kv" style="left:252px">1,284</div><div class="abs kc" style="left:252px">이번 주 발송 예정</div>
+  <div class="vr" style="left:520px"></div>
+  <div class="abs kv prop" style="left:564px">61%</div><div class="abs kc" style="left:560px">로스팅 완료</div>
+  <div class="vr" style="left:828px"></div>
+  <div class="abs kv" style="left:872px">7</div><div class="abs kc" style="left:872px">지연 위험</div>
+  <div class="hr" style="left:244px;top:308px;width:928px"></div>
+  <h2 class="abs h2" style="top:328px">요일별 발송량</h2>
+  <div class="abs yl num" style="top:408px">300</div><div class="abs yl num" style="top:468px">200</div><div class="abs yl num" style="top:528px">100</div><div class="abs yl num" style="top:584px">0</div>
+  <div class="gl" style="top:420px"></div><div class="gl" style="top:480px"></div><div class="gl" style="top:540px"></div>
+  <div class="plot"><div class="slot"><div class="val" style="bottom:93.2px">142</div><div class="bar" style="height:85.2px"></div><div class="xl">월</div></div><div class="slot"><div class="val" style="bottom:132.8px">208</div><div class="bar" style="height:124.8px"></div><div class="xl">화</div></div><div class="slot"><div class="val" style="bottom:197.6px">316</div><div class="bar hi" style="height:189.6px"></div><div class="xl">수</div></div><div class="slot"><div class="val" style="bottom:166.4px">264</div><div class="bar" style="height:158.4px"></div><div class="xl">목</div></div><div class="slot"><div class="val" style="bottom:126.8px">198</div><div class="bar" style="height:118.8px"></div><div class="xl">금</div></div><div class="slot"><div class="val" style="bottom:101.6px">156</div><div class="bar" style="height:93.6px"></div><div class="xl">토</div></div><div class="slot"><div class="val" style="bottom:8.0px">0</div><div class="bar" style="height:0.0px"></div><div class="xl">일</div></div></div>
+  <div class="yaxis"></div><div class="xaxis"></div>
+  <div class="hr" style="left:244px;top:660px;width:928px"></div>
+  <h2 class="abs h2" style="top:676px">로스터리별 진행</h2>
+  <table>
+    <colgroup><col style="width:220px"><col style="width:236px"><col style="width:108px"><col style="width:192px"><col style="width:172px"></colgroup>
+    <thead><tr><th class="c1">로스터리</th><th class="c2">원두</th><th class="c3">수량</th><th class="c4">상태</th><th class="c5">도착 예정</th></tr></thead>
+    <tbody><tr><td class="c1">볕 로스터스</td><td class="c2">에티오피아 구지 함벨라</td><td class="c3 num">412</td><td class="c4 done"><i class="dot"></i>로스팅 완료</td><td class="c5 num">12.10</td></tr><tr><td class="c1">서촌 커피공방</td><td class="c2">콜롬비아 우일라</td><td class="c3 num">286</td><td class="c4 prog"><i class="dot"></i>포장 중</td><td class="c5 num">12.11</td></tr><tr><td class="c1">온수동 로스터리</td><td class="c2">케냐 니에리 AA</td><td class="c3 num">254</td><td class="c4 prog"><i class="dot"></i>로스팅 중</td><td class="c5 num">12.12</td></tr><tr><td class="c1">파도 커피</td><td class="c2">과테말라 안티구아</td><td class="c3 num">198</td><td class="c4 done"><i class="dot"></i>로스팅 완료</td><td class="c5 num">12.10</td></tr><tr><td class="c1">묵호 로스팅랩</td><td class="c2">브라질 세하도</td><td class="c3 num">134</td><td class="c4 late"><i class="dot"></i>지연 위험</td><td class="c5 num">12.14</td></tr></tbody>
+  </table>
+  <section class="rail" aria-label="확인할 일"></section>
+  <h2 class="abs rt">확인할 일</h2>
+  <div class="rl" style="top:252px"></div>
+  <div class="abs ri" style="top:272px">묵호 로스팅랩 입고 지연 2일</div>
+  <div class="rl" style="top:312px"></div>
+  <div class="abs ri" style="top:328px">주소 확인이 필요한 구독자 4명</div>
+  <div class="rl" style="top:368px"></div>
+  <div class="abs ri" style="top:384px">수요일 택배 물량 추가 요청</div>
+  <div class="rl" style="top:428px"></div>
+</main>
+</div>
+</body>
+</html>

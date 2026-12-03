@@ -1,0 +1,51 @@
+{
+  "id": "bold",
+  "name": "볼드",
+  "description": "캠페인, 행사, 포스터 같은 화면. 멀리서도 한 줄이 읽혀야 하는 곳.",
+  "fonts": {
+    "display": "Black Han Sans",
+    "body": "Pretendard",
+    "mono": "JetBrains Mono"
+  },
+  "colors": {
+    "page": "#FFFFFF",
+    "surface": "#F2F2F0",
+    "ink": "#0B0B0C",
+    "muted": "#55565A",
+    "line": "#0B0B0C",
+    "accent": "#FFD400",
+    "accentInk": "#0B0B0C",
+    "danger": "#D92D20"
+  },
+  "numbers": {
+    "unit": 4,
+    "radiusControl": 0,
+    "radiusCard": 0,
+    "gap": 16
+  },
+  "icons": {
+    "set": "lucide",
+    "strokeWidth": 2
+  },
+  "grid": {
+    "mobile": {
+      "columns": 4,
+      "gutter": 12,
+      "margin": 16
+    },
+    "desktop": {
+      "columns": 12,
+      "gutter": 16,
+      "margin": 32
+    }
+  },
+  "prompt": {
+    "style": "Loud and graphic, like a printed poster. One very heavy display face at a huge size does the talking; everything else is small and plain beside it. Hard black rules, square corners, a tight grid. A single flat signal yellow is used as large solid planes with black text on it, never as small decoration. Photographs are cropped hard and butt against the type.",
+    "avoid": [
+      "more than one bright colour",
+      "rounded corners anywhere",
+      "thin delicate type for headlines",
+      "stickers, bursts and sale badges"
+    ]
+  }
+}

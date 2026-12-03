@@ -1,0 +1,51 @@
+{
+  "id": "soft",
+  "name": "소프트",
+  "description": "생활, 건강, 가계부처럼 개인이 매일 여는 모바일 앱.",
+  "fonts": {
+    "display": "Gowun Dodum",
+    "body": "Pretendard",
+    "mono": "JetBrains Mono"
+  },
+  "colors": {
+    "page": "#F4F6F2",
+    "surface": "#FFFFFF",
+    "ink": "#1E2A24",
+    "muted": "#5F6B64",
+    "line": "#DCE2DB",
+    "accent": "#2F6F4F",
+    "accentInk": "#FFFFFF",
+    "danger": "#B42318"
+  },
+  "numbers": {
+    "unit": 4,
+    "radiusControl": 12,
+    "radiusCard": 20,
+    "gap": 16
+  },
+  "icons": {
+    "set": "lucide",
+    "strokeWidth": 1.75
+  },
+  "grid": {
+    "mobile": {
+      "columns": 4,
+      "gutter": 12,
+      "margin": 20
+    },
+    "desktop": {
+      "columns": 12,
+      "gutter": 24,
+      "margin": 48
+    }
+  },
+  "prompt": {
+    "style": "Calm and warm, for something a person opens every day with one hand. Roomy spacing and large touch targets. Controls are softly rounded, and a few gently rounded white surfaces hold the things you can tap; everything else sits directly on the pale background. The rounded display face is used large and light for the one number or sentence that matters; plain friendly wording throughout. Colour is quiet: one deep green for the main action.",
+    "avoid": [
+      "pastel rainbow palettes",
+      "every item in its own rounded card",
+      "cute mascots and confetti",
+      "tiny grey text on pale backgrounds"
+    ]
+  }
+}

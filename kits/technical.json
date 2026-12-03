@@ -1,0 +1,51 @@
+{
+  "id": "technical",
+  "name": "테크니컬",
+  "description": "개발자 도구, 모니터링, 데이터를 종일 읽는 사람의 화면. 어두운 바탕.",
+  "fonts": {
+    "display": "IBM Plex Sans KR",
+    "body": "IBM Plex Sans KR",
+    "mono": "JetBrains Mono"
+  },
+  "colors": {
+    "page": "#0F1114",
+    "surface": "#171A1F",
+    "ink": "#E8EAED",
+    "muted": "#9AA1AC",
+    "line": "#262A31",
+    "accent": "#F2A93B",
+    "accentInk": "#0F1114",
+    "danger": "#F26D6D"
+  },
+  "numbers": {
+    "unit": 4,
+    "radiusControl": 4,
+    "radiusCard": 0,
+    "gap": 12
+  },
+  "icons": {
+    "set": "lucide",
+    "strokeWidth": 1.5
+  },
+  "grid": {
+    "mobile": {
+      "columns": 4,
+      "gutter": 12,
+      "margin": 16
+    },
+    "desktop": {
+      "columns": 12,
+      "gutter": 16,
+      "margin": 32
+    }
+  },
+  "prompt": {
+    "style": "Dense and exact, for people who read data all day. Dark neutral surfaces, compact rows, hairline dividers. Values, identifiers and timestamps are set in the monospace face with tabular figures; labels in the sans. Colour is reserved for state: one amber for the thing that needs attention, a muted red for failure, everything else in greys. Charts have one scale, labelled ticks and a faint grid.",
+    "avoid": [
+      "neon green on black",
+      "glowing lines and gradient-filled charts",
+      "terminal cosplay such as fake prompts and scanlines",
+      "large empty hero areas"
+    ]
+  }
+}

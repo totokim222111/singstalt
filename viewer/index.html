@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko" data-style="atlas" data-mode="dark">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>싱스탈트</title><link rel="stylesheet" href="/viewer/styles.css">
+<link rel="stylesheet" href="/fonts/pretendard/pretendardvariable.css">
+<link rel="stylesheet" href="/fonts/jetbrains/index.css">
+<script type="module" src="/viewer/library-entry.js"></script></head>
+<body class="sg-library">
+<main>
+  <div class="sg-library-toolbar">
+    <div class="sg-library-title" id="library-title"><h2>문서</h2><span id="document-count"></span></div>
+    <div class="sg-library-title" id="selection" hidden>
+      <h2 id="selection-count"></h2><button id="trash-selection">휴지통으로 옮기기</button><button id="clear-selection">선택 해제</button>
+    </div>
+    <div class="sg-library-tools" id="library-tools">
+      <input id="find-name" type="search" placeholder="이름으로 찾기" aria-label="이름으로 찾기">
+      <select id="document-sort" aria-label="정렬"><option value="recent">최근 순</option><option value="name">이름 순</option></select>
+      <div class="sg-view-options" role="group" aria-label="보기 방식">
+        <button data-view="cards" type="button">카드</button><button data-view="grid" type="button">격자</button><button data-view="rows" type="button">줄</button>
+      </div>
+      <a id="trash-link" href="/trash" hidden></a>
+    </div>
+  </div>
+  <p id="library-empty" class="sg-library-empty" role="status" hidden></p>
+  <div id="documents"></div>
+  <p class="sg-library-note" id="library-note" hidden>문서는 에이전트가 MCP로 연결해 만듭니다.</p>
+  <output id="library-error" class="sg-library-empty" role="alert" hidden></output>
+  <output id="copy-result" aria-live="polite"></output>
+</main>
+<header><h1>싱스탈트</h1><div class="sg-mcp-address"><code id="endpoint"></code><button id="copy">MCP 주소 복사</button></div></header>
+<div id="document-menu" class="sg-document-menu" role="menu" aria-label="문서 메뉴" popover="manual">
+  <a role="menuitem" tabindex="-1" data-path="">열기</a>
+  <a role="menuitem" tabindex="-1" data-path="/live">캔버스만 보기</a>
+  <a role="menuitem" tabindex="-1" data-path="/play">눌러 보기</a>
+  <div id="document-trash-actions" role="none">
+    <hr role="separator">
+    <button id="trash-document" role="menuitem" tabindex="-1" type="button">휴지통으로 옮기기</button>
+    <p id="trash-live-note" hidden>라이브 중에는 옮길 수 없습니다</p>
+  </div>
+</div>
+<div id="trash-toast" class="sg-library-toast" hidden>
+  <span id="trash-notice" role="status"></span><button id="undo-trash" type="button">되돌리기</button>
+</div>
+</body></html>

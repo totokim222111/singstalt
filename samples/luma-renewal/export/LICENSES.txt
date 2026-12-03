@@ -1,0 +1,2 @@
+Pretendard | OFL-1.1 | https://github.com/orioncactus/pretendard
+Lora | OFL-1.1 | https://api.fontsource.org/v1/fonts/lora

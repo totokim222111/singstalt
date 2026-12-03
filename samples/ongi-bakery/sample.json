@@ -1,0 +1,158 @@
+{
+  "id": "sample-ongi-bakery",
+  "name": "온기 베이커리 ming",
+  "frames": 2,
+  "operations": 114,
+  "batches": 17,
+  "video": {
+    "width": 1600,
+    "height": 900,
+    "fps": 30,
+    "duration": 56.833333333333336,
+    "bytes": 2602091,
+    "frames": 1705,
+    "capturedFrames": 1594,
+    "psnr": 36.71183298294913
+  },
+  "preview": {
+    "bytes": 2657105,
+    "width": 960,
+    "fps": 12,
+    "duration": 28.41
+  },
+  "posterBytes": 354518,
+  "playback": {
+    "maxBacklog": 28,
+    "threshold": 60,
+    "oversized": [],
+    "omittedEmptyBatches": 0,
+    "initial": {
+      "rendered": 0,
+      "received": 0,
+      "badge": "LIVE",
+      "status": "",
+      "bar": false,
+      "drawing": false
+    },
+    "liveChecks": [
+      {
+        "batch": 1,
+        "time": 1.811001708984375,
+        "badge": "LIVE",
+        "bar": false
+      },
+      {
+        "batch": 2,
+        "time": 2.7550859375,
+        "badge": "LIVE",
+        "bar": false
+      },
+      {
+        "batch": 3,
+        "time": 3.781798828125,
+        "badge": "LIVE",
+        "bar": false
+      },
+      {
+        "batch": 4,
+        "time": 7.22121435546875,
+        "badge": "LIVE",
+        "bar": false
+      },
+      {
+        "batch": 5,
+        "time": 9.702880126953126,
+        "badge": "LIVE",
+        "bar": false
+      },
+      {
+        "batch": 6,
+        "time": 20.22707080078125,
+        "badge": "LIVE",
+        "bar": false
+      },
+      {
+        "batch": 7,
+        "time": 21.551092041015625,
+        "badge": "LIVE",
+        "bar": false
+      },
+      {
+        "batch": 8,
+        "time": 23.992963623046876,
+        "badge": "LIVE",
+        "bar": false
+      },
+      {
+        "batch": 9,
+        "time": 26.4290556640625,
+        "badge": "LIVE",
+        "bar": false
+      },
+      {
+        "batch": 10,
+        "time": 35.040737060546874,
+        "badge": "LIVE",
+        "bar": false
+      },
+      {
+        "batch": 11,
+        "time": 42.509361328125,
+        "badge": "LIVE",
+        "bar": false
+      },
+      {
+        "batch": 12,
+        "time": 45.55033911132813,
+        "badge": "LIVE",
+        "bar": false
+      },
+      {
+        "batch": 13,
+        "time": 46.54463037109375,
+        "badge": "LIVE",
+        "bar": false
+      },
+      {
+        "batch": 14,
+        "time": 49.99761938476563,
+        "badge": "LIVE",
+        "bar": false
+      },
+      {
+        "batch": 15,
+        "time": 50.69152075195313,
+        "badge": "LIVE",
+        "bar": false
+      },
+      {
+        "batch": 16,
+        "time": 51.37927563476563,
+        "badge": "LIVE",
+        "bar": false
+      },
+      {
+        "batch": 17,
+        "time": 52.83156469726563,
+        "badge": "LIVE",
+        "bar": false
+      }
+    ],
+    "beforeDone": {
+      "rendered": 114,
+      "received": 114,
+      "badge": "LIVE",
+      "status": "주문 · 검사 뒤 되돌리기",
+      "bar": false,
+      "drawing": false
+    },
+    "done": {
+      "rendered": 114,
+      "received": 114,
+      "badge": "끝남",
+      "status": "빵집 예약 주문 앱 2장 완성",
+      "bar": true,
+      "drawing": false
+    }
+  }
+}

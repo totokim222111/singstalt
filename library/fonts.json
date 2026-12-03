@@ -1,0 +1,1327 @@
+{
+  "checked": "2026-12-03",
+  "fonts": [
+    {
+      "family": "Pretendard",
+      "scripts": [
+        "korean",
+        "latin"
+      ],
+      "class": "neutral-grotesque",
+      "tags": [
+        "ui",
+        "body",
+        "variable"
+      ],
+      "weights": "100-900 variable",
+      "package": "pretendard",
+      "packageVersion": "1.3.9",
+      "license": "OFL-1.1",
+      "licenseSource": "https://github.com/orioncactus/pretendard",
+      "use": "UI와 본문 기본. 한글·라틴 굵기 균형이 좋고 어떤 앱 화면에도 무난하다.",
+      "promptPhrase": "a neutral modern Korean sans-serif in the style of Pretendard, clean even strokes, app UI typography"
+    },
+    {
+      "family": "Wanted Sans",
+      "scripts": [
+        "korean",
+        "latin"
+      ],
+      "class": "geometric-sans",
+      "tags": [
+        "ui",
+        "headline",
+        "variable"
+      ],
+      "weights": "400-ExtraBlack variable",
+      "package": "wanted-sans",
+      "packageVersion": "1.0.3",
+      "license": "OFL-1.1",
+      "licenseSource": "https://github.com/wanteddev/wanted-sans",
+      "use": "둥근 O와 단단한 획의 기하학풍 한글 산세리프. 핀테크·채용·스타트업 헤드라인과 UI.",
+      "promptPhrase": "a crisp geometric Korean sans-serif in the style of Wanted Sans, round bowls, confident startup headline"
+    },
+    {
+      "family": "Orbit",
+      "scripts": [
+        "korean",
+        "latin"
+      ],
+      "class": "geometric-sans",
+      "tags": [
+        "display",
+        "tech"
+      ],
+      "weights": "400",
+      "package": "@fontsource/orbit",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/orbit",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "직선·원으로 짠 기계적인 한글. 테크·게임·SF 느낌 제목.",
+      "promptPhrase": "a techno geometric Korean typeface in the style of Orbit, modular strokes, futuristic interface title"
+    },
+    {
+      "family": "IBM Plex Sans KR",
+      "scripts": [
+        "korean",
+        "latin"
+      ],
+      "class": "humanist-sans",
+      "tags": [
+        "ui",
+        "body",
+        "corporate"
+      ],
+      "weights": "100-700",
+      "package": "@fontsource/ibm-plex-sans-kr",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/ibm-plex-sans-kr",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "약간의 손맛이 있는 기업·기술 문서풍. 대시보드, 개발자 도구, 리포트 본문.",
+      "promptPhrase": "a technical humanist Korean sans-serif in the style of IBM Plex Sans KR, engineered yet warm corporate tone"
+    },
+    {
+      "family": "Nanum Gothic",
+      "scripts": [
+        "korean",
+        "latin"
+      ],
+      "class": "humanist-sans",
+      "tags": [
+        "body",
+        "classic-web"
+      ],
+      "weights": "400, 700, 800",
+      "package": "@fontsource/nanum-gothic",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/nanum-gothic",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "2010년대 한국 웹의 익숙한 고딕. 공공·커뮤니티·뉴스 화면 인상.",
+      "promptPhrase": "a familiar Korean web gothic in the style of Nanum Gothic, open friendly strokes, classic portal page"
+    },
+    {
+      "family": "Do Hyeon",
+      "scripts": [
+        "korean",
+        "latin"
+      ],
+      "class": "condensed-sans",
+      "tags": [
+        "display",
+        "headline"
+      ],
+      "weights": "400",
+      "package": "@fontsource/do-hyeon",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/do-hyeon",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "좁고 굵은 배민풍 제목 글씨. 배달·이벤트 배너, 가격 표기.",
+      "promptPhrase": "a narrow bold Korean display sans in the style of Do Hyeon, tall compact letters, playful food-delivery banner"
+    },
+    {
+      "family": "Black Han Sans",
+      "scripts": [
+        "korean",
+        "latin"
+      ],
+      "class": "wide-display-sans",
+      "tags": [
+        "display",
+        "headline",
+        "heavy"
+      ],
+      "weights": "400 (black)",
+      "package": "@fontsource/black-han-sans",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/black-han-sans",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "아주 굵은 한글 제목. 포스터 메인 카피, 썸네일, 세일 배너.",
+      "promptPhrase": "an ultra-heavy Korean headline sans in the style of Black Han Sans, dense black strokes, punchy poster title"
+    },
+    {
+      "family": "Gasoek One",
+      "scripts": [
+        "korean",
+        "latin"
+      ],
+      "class": "wide-display-sans",
+      "tags": [
+        "display",
+        "heavy",
+        "wide"
+      ],
+      "weights": "400 (black)",
+      "package": "@fontsource/gasoek-one",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/gasoek-one",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "넓고 묵직한 사각형 한글. 스트리트·패션·공연 포스터 제목.",
+      "promptPhrase": "an extra-wide blocky Korean display typeface in the style of Gasoek One, massive square letterforms, streetwear poster"
+    },
+    {
+      "family": "Jua",
+      "scripts": [
+        "korean",
+        "latin"
+      ],
+      "class": "rounded-sans",
+      "tags": [
+        "display",
+        "friendly"
+      ],
+      "weights": "400",
+      "package": "@fontsource/jua",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/jua",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "통통하고 둥근 한글. 키즈·반려동물·캐주얼 앱 제목.",
+      "promptPhrase": "a chubby rounded Korean sans in the style of Jua, soft blunt corners, cute casual app heading"
+    },
+    {
+      "family": "Gowun Dodum",
+      "scripts": [
+        "korean",
+        "latin"
+      ],
+      "class": "rounded-sans",
+      "tags": [
+        "body",
+        "soft"
+      ],
+      "weights": "400",
+      "package": "@fontsource/gowun-dodum",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/gowun-dodum",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "부드럽고 가는 둥근 돋움. 라이프스타일·웰니스·감성 브랜드 본문.",
+      "promptPhrase": "a gentle soft-cornered Korean sans in the style of Gowun Dodum, calm airy lifestyle brand text"
+    },
+    {
+      "family": "Noto Serif KR",
+      "scripts": [
+        "korean",
+        "latin"
+      ],
+      "class": "traditional-serif",
+      "tags": [
+        "body",
+        "editorial",
+        "variable"
+      ],
+      "weights": "200-900 variable",
+      "package": "@fontsource-variable/noto-serif-kr",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/noto-serif-kr",
+      "packageVersion": "5.3.1",
+      "license": "OFL-1.1",
+      "use": "표준 명조. 기사·에세이 본문, 격식 있는 안내문.",
+      "promptPhrase": "a classic Korean Myeongjo serif in the style of Noto Serif KR, refined brush-derived serifs, editorial body text"
+    },
+    {
+      "family": "Gowun Batang",
+      "scripts": [
+        "korean",
+        "latin"
+      ],
+      "class": "traditional-serif",
+      "tags": [
+        "body",
+        "literary"
+      ],
+      "weights": "400, 700",
+      "package": "@fontsource/gowun-batang",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/gowun-batang",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "손맛 있는 따뜻한 바탕체. 출판·북카페·감성 에디토리얼.",
+      "promptPhrase": "a warm literary Korean serif in the style of Gowun Batang, gentle calligraphic serifs, book-like reading text"
+    },
+    {
+      "family": "Hahmlet",
+      "scripts": [
+        "korean",
+        "latin"
+      ],
+      "class": "high-contrast-serif",
+      "tags": [
+        "headline",
+        "editorial",
+        "variable"
+      ],
+      "weights": "100-900 variable",
+      "package": "@fontsource-variable/hahmlet",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/hahmlet",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "굵기가 오를수록 대비가 강해지는 현대 명조. 매거진·럭셔리 제목.",
+      "promptPhrase": "a modern high-contrast Korean serif in the style of Hahmlet, sharp thick-thin strokes, luxury magazine headline"
+    },
+    {
+      "family": "Song Myung",
+      "scripts": [
+        "korean",
+        "latin"
+      ],
+      "class": "high-contrast-serif",
+      "tags": [
+        "display",
+        "calligraphic"
+      ],
+      "weights": "400",
+      "package": "@fontsource/song-myung",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/song-myung",
+      "packageVersion": "5.3.1",
+      "license": "OFL-1.1",
+      "use": "붓 맛이 남은 대비 강한 명조. 전통·한식·문화행사 제목.",
+      "promptPhrase": "a calligraphic high-contrast Korean serif in the style of Song Myung, brush-carved strokes, traditional cultural poster"
+    },
+    {
+      "family": "Nanum Gothic Coding",
+      "scripts": [
+        "korean",
+        "latin"
+      ],
+      "class": "monospace",
+      "tags": [
+        "code",
+        "data"
+      ],
+      "weights": "400, 700",
+      "package": "@fontsource/nanum-gothic-coding",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/nanum-gothic-coding",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "한글 고정폭. 코드, 터미널, 숫자 표. (Fontsource 분류는 handwriting이지만 실제는 고정폭)",
+      "promptPhrase": "a Korean monospaced coding font in the style of Nanum Gothic Coding, fixed-width terminal text"
+    },
+    {
+      "family": "Nanum Pen Script",
+      "scripts": [
+        "korean",
+        "latin"
+      ],
+      "class": "handwriting-brush",
+      "tags": [
+        "handwriting",
+        "casual"
+      ],
+      "weights": "400",
+      "package": "@fontsource/nanum-pen-script",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/nanum-pen-script",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "가는 펜 손글씨. 메모, 다이어리, 손편지 연출.",
+      "promptPhrase": "a casual Korean pen handwriting in the style of Nanum Pen Script, thin quick strokes, handwritten note"
+    },
+    {
+      "family": "Nanum Brush Script",
+      "scripts": [
+        "korean",
+        "latin"
+      ],
+      "class": "handwriting-brush",
+      "tags": [
+        "brush",
+        "casual"
+      ],
+      "weights": "400",
+      "package": "@fontsource/nanum-brush-script",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/nanum-brush-script",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "가볍게 쓴 붓펜 글씨. 카페 메뉴판, 감성 문구.",
+      "promptPhrase": "a loose Korean brush-pen lettering in the style of Nanum Brush Script, light flowing brush strokes"
+    },
+    {
+      "family": "East Sea Dokdo",
+      "scripts": [
+        "korean",
+        "latin"
+      ],
+      "class": "handwriting-brush",
+      "tags": [
+        "brush",
+        "bold",
+        "rough"
+      ],
+      "weights": "400",
+      "package": "@fontsource/east-sea-dokdo",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/east-sea-dokdo",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "거칠고 힘찬 마커·붓 글씨. 액션 포스터, 스포츠, 강한 슬로건.",
+      "promptPhrase": "a rough energetic Korean brush lettering in the style of East Sea Dokdo, dry marker texture, bold slogan"
+    },
+    {
+      "family": "Gaegu",
+      "scripts": [
+        "korean",
+        "latin"
+      ],
+      "class": "handwriting-brush",
+      "tags": [
+        "handwriting",
+        "cute"
+      ],
+      "weights": "300, 400, 700",
+      "package": "@fontsource/gaegu",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/gaegu",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "둥글고 귀여운 손글씨. 키즈·교육·일러스트 말풍선.",
+      "promptPhrase": "a cute rounded Korean handwriting in the style of Gaegu, bouncy childlike strokes, doodle speech bubble"
+    },
+    {
+      "family": "Gugi",
+      "scripts": [
+        "korean",
+        "latin"
+      ],
+      "class": "expressive-display",
+      "tags": [
+        "display",
+        "retro"
+      ],
+      "weights": "400",
+      "package": "@fontsource/gugi",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/gugi",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "각진 레트로 장식 한글. 게임 타이틀, 레트로 간판.",
+      "promptPhrase": "a quirky angular Korean display face in the style of Gugi, retro arcade sign lettering"
+    },
+    {
+      "family": "Bagel Fat One",
+      "scripts": [
+        "korean",
+        "latin"
+      ],
+      "class": "expressive-display",
+      "tags": [
+        "display",
+        "bubbly",
+        "heavy"
+      ],
+      "weights": "400 (black)",
+      "package": "@fontsource/bagel-fat-one",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/bagel-fat-one",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "빵빵한 버블형 한글. 디저트·굿즈·팝 캐릭터 브랜드.",
+      "promptPhrase": "a fat bubbly Korean display typeface in the style of Bagel Fat One, inflated rounded shapes, pop snack packaging"
+    },
+    {
+      "family": "Black And White Picture",
+      "scripts": [
+        "korean",
+        "latin"
+      ],
+      "class": "expressive-display",
+      "tags": [
+        "display",
+        "vintage"
+      ],
+      "weights": "400",
+      "package": "@fontsource/black-and-white-picture",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/black-and-white-picture",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "옛 흑백영화 자막풍 한글. 빈티지·복고 포스터.",
+      "promptPhrase": "a vintage Korean display lettering in the style of Black And White Picture, old film title card feel"
+    },
+    {
+      "family": "Inter",
+      "scripts": [
+        "latin"
+      ],
+      "class": "neutral-grotesque",
+      "tags": [
+        "ui",
+        "body",
+        "variable"
+      ],
+      "weights": "100-900 variable (opsz)",
+      "package": "@fontsource-variable/inter",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/inter",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "SaaS·앱 UI 표준 본문.",
+      "promptPhrase": "a neutral UI grotesque in the style of Inter, clean tall x-height, SaaS dashboard text"
+    },
+    {
+      "family": "Geist",
+      "scripts": [
+        "latin"
+      ],
+      "class": "neutral-grotesque",
+      "tags": [
+        "ui",
+        "body",
+        "variable",
+        "dev"
+      ],
+      "weights": "100-900 variable",
+      "package": "@fontsource-variable/geist",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/geist",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "Vercel풍 개발자 제품 UI. Inter보다 단단하고 스위스풍.",
+      "promptPhrase": "a precise Swiss-style grotesque in the style of Geist, minimal developer-tool interface"
+    },
+    {
+      "family": "Instrument Sans",
+      "scripts": [
+        "latin"
+      ],
+      "class": "neutral-grotesque",
+      "tags": [
+        "ui",
+        "brand",
+        "variable"
+      ],
+      "weights": "400-700 variable (wdth)",
+      "package": "@fontsource-variable/instrument-sans",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/instrument-sans",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "약간 좁고 세련된 그로테스크. 브랜드 사이트, 포트폴리오.",
+      "promptPhrase": "a refined contemporary grotesque in the style of Instrument Sans, slightly narrow, design studio website"
+    },
+    {
+      "family": "Jost",
+      "scripts": [
+        "latin"
+      ],
+      "class": "geometric-sans",
+      "tags": [
+        "brand",
+        "variable"
+      ],
+      "weights": "100-900 variable",
+      "package": "@fontsource-variable/jost",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/jost",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "Futura 계열 대체. 패션·건축·바우하우스 인상.",
+      "promptPhrase": "a Futura-like geometric sans in the style of Jost, pure circles and sharp apexes, Bauhaus brand"
+    },
+    {
+      "family": "DM Sans",
+      "scripts": [
+        "latin"
+      ],
+      "class": "geometric-sans",
+      "tags": [
+        "ui",
+        "body",
+        "variable"
+      ],
+      "weights": "100-900 variable (opsz)",
+      "package": "@fontsource-variable/dm-sans",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/dm-sans",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "낮은 대비의 친근한 기하학 UI. 스타트업 랜딩·모바일 앱.",
+      "promptPhrase": "a friendly low-contrast geometric sans in the style of DM Sans, modern startup landing page"
+    },
+    {
+      "family": "Montserrat",
+      "scripts": [
+        "latin"
+      ],
+      "class": "geometric-sans",
+      "tags": [
+        "headline",
+        "variable",
+        "wide"
+      ],
+      "weights": "100-900 variable",
+      "package": "@fontsource-variable/montserrat",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/montserrat",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "넓은 기하학 대문자 제목. 마케팅 배너·이벤트.",
+      "promptPhrase": "a wide urban geometric sans in the style of Montserrat, bold uppercase marketing headline"
+    },
+    {
+      "family": "Source Sans 3",
+      "scripts": [
+        "latin"
+      ],
+      "class": "humanist-sans",
+      "tags": [
+        "ui",
+        "body",
+        "variable"
+      ],
+      "weights": "200-900 variable",
+      "package": "@fontsource-variable/source-sans-3",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/source-sans-3",
+      "packageVersion": "5.3.1",
+      "license": "OFL-1.1",
+      "use": "읽기 편한 휴머니스트 본문. 문서·정부·교육 사이트.",
+      "promptPhrase": "a clear humanist sans in the style of Source Sans, readable open forms, documentation text"
+    },
+    {
+      "family": "Fira Sans",
+      "scripts": [
+        "latin"
+      ],
+      "class": "humanist-sans",
+      "tags": [
+        "ui",
+        "body"
+      ],
+      "weights": "100-900",
+      "package": "@fontsource/fira-sans",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/fira-sans",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "약간 좁고 개성 있는 휴머니스트. 뉴스·기술 블로그.",
+      "promptPhrase": "a slightly condensed humanist sans in the style of Fira Sans, lively editorial tech blog"
+    },
+    {
+      "family": "Open Sans",
+      "scripts": [
+        "latin"
+      ],
+      "class": "humanist-sans",
+      "tags": [
+        "body",
+        "variable"
+      ],
+      "weights": "300-800 variable (wdth)",
+      "package": "@fontsource-variable/open-sans",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/open-sans",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "넓고 개방적인 범용 본문. 기업·공공 웹의 흔한 인상.",
+      "promptPhrase": "an open friendly humanist sans in the style of Open Sans, wide neutral corporate website text"
+    },
+    {
+      "family": "Oswald",
+      "scripts": [
+        "latin"
+      ],
+      "class": "condensed-sans",
+      "tags": [
+        "headline",
+        "variable"
+      ],
+      "weights": "200-700 variable",
+      "package": "@fontsource-variable/oswald",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/oswald",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "좁은 고딕 제목. 뉴스 헤드라인, 스포츠 스코어.",
+      "promptPhrase": "a condensed gothic headline sans in the style of Oswald, tall narrow uppercase news title"
+    },
+    {
+      "family": "Barlow Condensed",
+      "scripts": [
+        "latin"
+      ],
+      "class": "condensed-sans",
+      "tags": [
+        "ui",
+        "data",
+        "signage"
+      ],
+      "weights": "100-900",
+      "package": "@fontsource/barlow-condensed",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/barlow-condensed",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "도로 표지판풍 좁은 산세리프. 데이터 라벨, 차량·물류 UI.",
+      "promptPhrase": "a slightly rounded condensed sans in the style of Barlow Condensed, highway-signage data labels"
+    },
+    {
+      "family": "Bebas Neue",
+      "scripts": [
+        "latin"
+      ],
+      "class": "condensed-sans",
+      "tags": [
+        "display",
+        "caps"
+      ],
+      "weights": "400",
+      "package": "@fontsource/bebas-neue",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/bebas-neue",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "대문자 전용 압축 디스플레이. 포스터, 영화 타이틀.",
+      "promptPhrase": "an all-caps compressed display sans in the style of Bebas Neue, tall poster headline"
+    },
+    {
+      "family": "Unbounded",
+      "scripts": [
+        "latin"
+      ],
+      "class": "wide-display-sans",
+      "tags": [
+        "display",
+        "variable",
+        "web3"
+      ],
+      "weights": "200-900 variable",
+      "package": "@fontsource-variable/unbounded",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/unbounded",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "넓고 둥근 확장형 제목. 크립토·게임·테크 이벤트.",
+      "promptPhrase": "an extended rounded-square display sans in the style of Unbounded, wide futuristic headline"
+    },
+    {
+      "family": "Syne",
+      "scripts": [
+        "latin"
+      ],
+      "class": "wide-display-sans",
+      "tags": [
+        "display",
+        "variable",
+        "art"
+      ],
+      "weights": "400-800 variable",
+      "package": "@fontsource-variable/syne",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/syne",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "굵어질수록 넓어지는 아트·갤러리풍 제목.",
+      "promptPhrase": "an avant-garde wide display sans in the style of Syne ExtraBold, art gallery poster"
+    },
+    {
+      "family": "Archivo",
+      "scripts": [
+        "latin"
+      ],
+      "class": "wide-display-sans",
+      "tags": [
+        "headline",
+        "variable",
+        "width-axis"
+      ],
+      "weights": "100-900 variable, wdth 62-125",
+      "package": "@fontsource-variable/archivo",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/archivo",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "너비 축이 있는 그로테스크. Expanded Black로 넓은 굵은 제목, 좁게도 쓸 수 있다.",
+      "promptPhrase": "a heavy expanded grotesque in the style of Archivo Expanded Black, wide bold brand headline"
+    },
+    {
+      "family": "Nunito",
+      "scripts": [
+        "latin"
+      ],
+      "class": "rounded-sans",
+      "tags": [
+        "ui",
+        "body",
+        "variable"
+      ],
+      "weights": "200-900 variable",
+      "package": "@fontsource-variable/nunito",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/nunito",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "끝이 둥근 친근한 UI. 교육·헬스케어 앱.",
+      "promptPhrase": "a soft rounded-terminal sans in the style of Nunito, friendly approachable app UI"
+    },
+    {
+      "family": "Quicksand",
+      "scripts": [
+        "latin"
+      ],
+      "class": "rounded-sans",
+      "tags": [
+        "display",
+        "light",
+        "variable"
+      ],
+      "weights": "300-700 variable",
+      "package": "@fontsource-variable/quicksand",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/quicksand",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "가늘고 둥근 기하학. 뷰티·웨딩·라이프스타일.",
+      "promptPhrase": "a light rounded geometric sans in the style of Quicksand, airy delicate beauty brand"
+    },
+    {
+      "family": "Fredoka",
+      "scripts": [
+        "latin"
+      ],
+      "class": "rounded-sans",
+      "tags": [
+        "display",
+        "playful",
+        "variable"
+      ],
+      "weights": "300-700 variable (wdth)",
+      "package": "@fontsource-variable/fredoka",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/fredoka",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "통통한 둥근 제목. 키즈·게임·캐릭터 브랜드.",
+      "promptPhrase": "a chunky playful rounded sans in the style of Fredoka, bubbly kids game title"
+    },
+    {
+      "family": "EB Garamond",
+      "scripts": [
+        "latin"
+      ],
+      "class": "traditional-serif",
+      "tags": [
+        "body",
+        "oldstyle",
+        "variable"
+      ],
+      "weights": "400-800 variable",
+      "package": "@fontsource-variable/eb-garamond",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/eb-garamond",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "고전 올드스타일. 출판·와인·클래식 브랜드.",
+      "promptPhrase": "a classical old-style serif in the style of EB Garamond, elegant bookish typography"
+    },
+    {
+      "family": "Source Serif 4",
+      "scripts": [
+        "latin"
+      ],
+      "class": "traditional-serif",
+      "tags": [
+        "body",
+        "transitional",
+        "variable"
+      ],
+      "weights": "200-900 variable (opsz)",
+      "package": "@fontsource-variable/source-serif-4",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/source-serif-4",
+      "packageVersion": "5.3.1",
+      "license": "OFL-1.1",
+      "use": "화면용 트랜지셔널 본문. 뉴스·리포트·긴 글.",
+      "promptPhrase": "a sturdy transitional text serif in the style of Source Serif, screen-friendly long-form reading"
+    },
+    {
+      "family": "Libre Baskerville",
+      "scripts": [
+        "latin"
+      ],
+      "class": "traditional-serif",
+      "tags": [
+        "body",
+        "transitional",
+        "variable"
+      ],
+      "weights": "400-700 variable",
+      "package": "@fontsource-variable/libre-baskerville",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/libre-baskerville",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "넓은 바스커빌. 격식 있는 초대장·법률·대학.",
+      "promptPhrase": "a formal Baskerville-style transitional serif in the style of Libre Baskerville, academic invitation"
+    },
+    {
+      "family": "Lora",
+      "scripts": [
+        "latin"
+      ],
+      "class": "traditional-serif",
+      "tags": [
+        "body",
+        "contemporary",
+        "variable"
+      ],
+      "weights": "400-700 variable",
+      "package": "@fontsource-variable/lora",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/lora",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "부드러운 붓맛 현대 세리프. 블로그·레시피·에세이.",
+      "promptPhrase": "a soft contemporary brushed serif in the style of Lora, warm blog article text"
+    },
+    {
+      "family": "Playfair Display",
+      "scripts": [
+        "latin"
+      ],
+      "class": "high-contrast-serif",
+      "tags": [
+        "headline",
+        "didone",
+        "variable"
+      ],
+      "weights": "400-900 variable",
+      "package": "@fontsource-variable/playfair-display",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/playfair-display",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "가장 흔한 고대비 제목 세리프. 호텔·레스토랑·에디토리얼.",
+      "promptPhrase": "a high-contrast transitional-didone serif in the style of Playfair Display, elegant editorial headline"
+    },
+    {
+      "family": "Bodoni Moda",
+      "scripts": [
+        "latin"
+      ],
+      "class": "high-contrast-serif",
+      "tags": [
+        "headline",
+        "didone",
+        "variable"
+      ],
+      "weights": "400-900 variable (opsz)",
+      "package": "@fontsource-variable/bodoni-moda",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/bodoni-moda",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "정통 디돈. 패션 매거진·화장품 패키지.",
+      "promptPhrase": "a razor-thin hairline Didone serif in the style of Bodoni Moda, fashion magazine masthead"
+    },
+    {
+      "family": "Instrument Serif",
+      "scripts": [
+        "latin"
+      ],
+      "class": "high-contrast-serif",
+      "tags": [
+        "headline",
+        "condensed",
+        "trend"
+      ],
+      "weights": "400 (+italic)",
+      "package": "@fontsource/instrument-serif",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/instrument-serif",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "좁은 고대비 세리프. 요즘 AI·SaaS 랜딩 큰 제목에 자주 보이는 인상.",
+      "promptPhrase": "a condensed high-contrast display serif in the style of Instrument Serif, trendy tech landing headline with italic accents"
+    },
+    {
+      "family": "DM Serif Display",
+      "scripts": [
+        "latin"
+      ],
+      "class": "high-contrast-serif",
+      "tags": [
+        "headline",
+        "heavy"
+      ],
+      "weights": "400 (+italic)",
+      "package": "@fontsource/dm-serif-display",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/dm-serif-display",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "굵고 짧은 고대비 세리프. 푸드·리테일 제목.",
+      "promptPhrase": "a heavy high-contrast display serif in the style of DM Serif Display, bold retail headline"
+    },
+    {
+      "family": "Roboto Slab",
+      "scripts": [
+        "latin"
+      ],
+      "class": "slab-serif",
+      "tags": [
+        "body",
+        "headline",
+        "variable"
+      ],
+      "weights": "100-900 variable",
+      "package": "@fontsource-variable/roboto-slab",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/roboto-slab",
+      "packageVersion": "5.3.0",
+      "license": "Apache-2.0",
+      "use": "기계적인 범용 슬랩. 앱 제목, 기술 문서.",
+      "promptPhrase": "a mechanical modern slab serif in the style of Roboto Slab, sturdy technical heading"
+    },
+    {
+      "family": "Zilla Slab",
+      "scripts": [
+        "latin"
+      ],
+      "class": "slab-serif",
+      "tags": [
+        "body",
+        "editorial"
+      ],
+      "weights": "300-700",
+      "package": "@fontsource/zilla-slab",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/zilla-slab",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "개성 있는 현대 슬랩. 매거진, 오픈소스 브랜드.",
+      "promptPhrase": "a contemporary friendly slab serif in the style of Zilla Slab, quirky editorial brand"
+    },
+    {
+      "family": "Alfa Slab One",
+      "scripts": [
+        "latin"
+      ],
+      "class": "slab-serif",
+      "tags": [
+        "display",
+        "heavy",
+        "western"
+      ],
+      "weights": "400 (black)",
+      "package": "@fontsource/alfa-slab-one",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/alfa-slab-one",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "아주 굵은 슬랩 디스플레이. 버거·바베큐·웨스턴 포스터.",
+      "promptPhrase": "an ultra-bold slab display face in the style of Alfa Slab One, chunky Americana poster"
+    },
+    {
+      "family": "JetBrains Mono",
+      "scripts": [
+        "latin"
+      ],
+      "class": "monospace",
+      "tags": [
+        "code",
+        "variable"
+      ],
+      "weights": "100-800 variable",
+      "package": "@fontsource-variable/jetbrains-mono",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/jetbrains-mono",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "코드 에디터 표준 고정폭.",
+      "promptPhrase": "a clean coding monospace in the style of JetBrains Mono, IDE code text"
+    },
+    {
+      "family": "IBM Plex Mono",
+      "scripts": [
+        "latin"
+      ],
+      "class": "monospace",
+      "tags": [
+        "code",
+        "data",
+        "brand"
+      ],
+      "weights": "100-700",
+      "package": "@fontsource/ibm-plex-mono",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/ibm-plex-mono",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "약간 손맛 있는 고정폭. 데이터 라벨·테크 브랜드 보조.",
+      "promptPhrase": "a humanist engineered monospace in the style of IBM Plex Mono, technical data labels"
+    },
+    {
+      "family": "Space Mono",
+      "scripts": [
+        "latin"
+      ],
+      "class": "monospace",
+      "tags": [
+        "display",
+        "retro",
+        "code"
+      ],
+      "weights": "400, 700",
+      "package": "@fontsource/space-mono",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/space-mono",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "기하학 레트로 고정폭. 크리에이티브·브루탈리즘 웹 제목.",
+      "promptPhrase": "a retro-futuristic geometric monospace in the style of Space Mono, brutalist web headline"
+    },
+    {
+      "family": "Caveat",
+      "scripts": [
+        "latin"
+      ],
+      "class": "handwriting-brush",
+      "tags": [
+        "handwriting",
+        "variable"
+      ],
+      "weights": "400-700 variable",
+      "package": "@fontsource-variable/caveat",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/caveat",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "자연스러운 마커 손글씨. 주석·메모·화이트보드 연출.",
+      "promptPhrase": "a natural quick marker handwriting in the style of Caveat, casual annotation"
+    },
+    {
+      "family": "Dancing Script",
+      "scripts": [
+        "latin"
+      ],
+      "class": "handwriting-brush",
+      "tags": [
+        "script",
+        "variable"
+      ],
+      "weights": "400-700 variable",
+      "package": "@fontsource-variable/dancing-script",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/dancing-script",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "경쾌한 이어쓰기 스크립트. 카페·베이커리 로고.",
+      "promptPhrase": "a bouncy connected script in the style of Dancing Script, bakery café logo"
+    },
+    {
+      "family": "Pacifico",
+      "scripts": [
+        "latin"
+      ],
+      "class": "handwriting-brush",
+      "tags": [
+        "script",
+        "retro",
+        "bold"
+      ],
+      "weights": "400",
+      "package": "@fontsource/pacifico",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/pacifico",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "굵은 레트로 서핑 스크립트. 여름·음료·간판.",
+      "promptPhrase": "a thick retro surf script in the style of Pacifico, 1950s beach sign lettering"
+    },
+    {
+      "family": "Permanent Marker",
+      "scripts": [
+        "latin"
+      ],
+      "class": "handwriting-brush",
+      "tags": [
+        "marker",
+        "bold"
+      ],
+      "weights": "400",
+      "package": "@fontsource/permanent-marker",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/permanent-marker",
+      "packageVersion": "5.3.0",
+      "license": "Apache-2.0",
+      "use": "굵은 매직 마커 대문자. 스트리트·DIY·행사 포스터.",
+      "promptPhrase": "a bold felt-tip marker lettering in the style of Permanent Marker, DIY street poster"
+    },
+    {
+      "family": "Great Vibes",
+      "scripts": [
+        "latin"
+      ],
+      "class": "handwriting-brush",
+      "tags": [
+        "script",
+        "formal"
+      ],
+      "weights": "400",
+      "package": "@fontsource/great-vibes",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/great-vibes",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "격식 있는 캘리그래피 스크립트. 웨딩·고급 초대장.",
+      "promptPhrase": "a formal flowing calligraphic script in the style of Great Vibes, wedding invitation"
+    },
+    {
+      "family": "Kaushan Script",
+      "scripts": [
+        "latin"
+      ],
+      "class": "handwriting-brush",
+      "tags": [
+        "brush",
+        "energetic"
+      ],
+      "weights": "400",
+      "package": "@fontsource/kaushan-script",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/kaushan-script",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "힘찬 붓 스크립트. 스포츠·피트니스·푸드트럭.",
+      "promptPhrase": "an energetic dry-brush script in the style of Kaushan Script, sporty dynamic lettering"
+    },
+    {
+      "family": "Space Grotesk",
+      "scripts": [
+        "latin"
+      ],
+      "class": "expressive-display",
+      "tags": [
+        "headline",
+        "variable",
+        "quirky"
+      ],
+      "weights": "300-700 variable",
+      "package": "@fontsource-variable/space-grotesk",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/space-grotesk",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "괴짜스러운 그로테스크. 크립토·AI 스타트업 제목.",
+      "promptPhrase": "a quirky techy grotesque in the style of Space Grotesk, idiosyncratic startup headline"
+    },
+    {
+      "family": "Bricolage Grotesque",
+      "scripts": [
+        "latin"
+      ],
+      "class": "expressive-display",
+      "tags": [
+        "headline",
+        "variable",
+        "trend"
+      ],
+      "weights": "200-800 variable (opsz, wdth)",
+      "package": "@fontsource-variable/bricolage-grotesque",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/bricolage-grotesque",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "잉크 트랩이 보이는 개성 그로테스크. 요즘 브랜드 리뉴얼·D2C 제품.",
+      "promptPhrase": "a characterful ink-trapped grotesque in the style of Bricolage Grotesque, bold contemporary brand headline"
+    },
+    {
+      "family": "Fraunces",
+      "scripts": [
+        "latin"
+      ],
+      "class": "expressive-display",
+      "tags": [
+        "headline",
+        "variable",
+        "soft-serif"
+      ],
+      "weights": "100-900 variable (opsz, SOFT, WONK)",
+      "package": "@fontsource-variable/fraunces",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/fraunces",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "말랑한 70년대풍 올드스타일 디스플레이. 식품·친환경·감성 브랜드.",
+      "promptPhrase": "a soft wonky 1970s old-style display serif in the style of Fraunces, warm organic food brand"
+    },
+    {
+      "family": "Orbitron",
+      "scripts": [
+        "latin"
+      ],
+      "class": "expressive-display",
+      "tags": [
+        "display",
+        "tech",
+        "variable"
+      ],
+      "weights": "400-900 variable",
+      "package": "@fontsource-variable/orbitron",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/orbitron",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "사각 SF 디스플레이. 게임 HUD·e스포츠.",
+      "promptPhrase": "a squared sci-fi display face in the style of Orbitron, futuristic game HUD"
+    },
+    {
+      "family": "Bungee",
+      "scripts": [
+        "latin"
+      ],
+      "class": "expressive-display",
+      "tags": [
+        "display",
+        "signage",
+        "caps"
+      ],
+      "weights": "400",
+      "package": "@fontsource/bungee",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/bungee",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "도시 간판풍 굵은 대문자. 스트리트·이벤트 배너.",
+      "promptPhrase": "a chunky urban signage display in the style of Bungee, bold vertical-ready street sign letters"
+    },
+    {
+      "family": "Press Start 2P",
+      "scripts": [
+        "latin"
+      ],
+      "class": "expressive-display",
+      "tags": [
+        "display",
+        "pixel",
+        "retro"
+      ],
+      "weights": "400",
+      "package": "@fontsource/press-start-2p",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/press-start-2p",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "8비트 픽셀. 레트로 게임 UI.",
+      "promptPhrase": "an 8-bit pixel bitmap font in the style of Press Start 2P, retro arcade game screen"
+    },
+    {
+      "family": "Cinzel",
+      "scripts": [
+        "latin"
+      ],
+      "class": "expressive-display",
+      "tags": [
+        "display",
+        "inscription",
+        "variable"
+      ],
+      "weights": "400-900 variable",
+      "package": "@fontsource-variable/cinzel",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/cinzel",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "로마 비문풍 대문자. 판타지 게임·영화·고급 행사.",
+      "promptPhrase": "a classical Roman inscriptional capitals face in the style of Cinzel, epic fantasy title"
+    },
+    {
+      "family": "UnifrakturMaguntia",
+      "scripts": [
+        "latin"
+      ],
+      "class": "expressive-display",
+      "tags": [
+        "display",
+        "blackletter"
+      ],
+      "weights": "400",
+      "package": "@fontsource/unifrakturmaguntia",
+      "licenseSource": "https://api.fontsource.org/v1/fonts/unifrakturmaguntia",
+      "packageVersion": "5.3.0",
+      "license": "OFL-1.1",
+      "use": "블랙레터. 메탈·스트리트웨어·고딕 연출.",
+      "promptPhrase": "a gothic blackletter fraktur in the style of UnifrakturMaguntia, heavy metal streetwear lettering"
+    }
+  ],
+  "excluded": [
+    {
+      "family": "Gmarket Sans",
+      "reason": "npm 패키지 없음(gmarket-sans 404). 공식 라이선스 원문을 확인하지 못함(산돌구름 안내는 OFL이라 하나 웹폰트·임베딩 안내가 일반 약관과 엇갈림)."
+    },
+    {
+      "family": "Satoshi / General Sans / Clash Display / Cabinet Grotesk (Fontshare)",
+      "reason": "ITF Free Font License. 2차 출처상 재배포·폰트 서빙·수정 제한이 있고 공식 약관 원문은 확인하지 못함. 내보낸 페이지에 파일 동봉 불가로 판단."
+    },
+    {
+      "family": "NanumSquare Neo",
+      "reason": "npm에는 비공식 typeface-nanum-square-neo만 있고 메타데이터 라이선스가 ISC로 표기되어 원 글꼴 라이선스(OFL로 알려짐)와 맞지 않음. 확인하지 못함."
+    },
+    {
+      "family": "Helvetica Neue / SF Pro / Futura / Gilroy / Neue Montreal / Söhne",
+      "reason": "상용 또는 플랫폼 한정 라이선스로 알려져 있어 후보에서 제외. 개별 약관 원문은 확인하지 않음. 인상은 Inter·Geist·Jost·DM Sans·Instrument Sans로 대체."
+    },
+    {
+      "family": "SUIT",
+      "reason": "라이선스는 OFL-1.1 확인(@sun-typeface/suit 2.0.5). Pretendard와 인상이 거의 같아 중복 방지로 제외(라이선스 문제 아님)."
+    },
+    {
+      "family": "Spoqa Han Sans Neo",
+      "reason": "공식 저장소 README에서 OFL 확인, npm 메타데이터는 'SEE LICENSE IN LICENSE'. Pretendard와 중복되어 제외(라이선스 문제 아님)."
+    },
+    {
+      "family": "D2Coding",
+      "reason": "공식 저장소(naver/d2codingfont)에서 OFL-1.1 확인. npm은 비공식 재배포 패키지(d2coding 1.3.2, @kfonts/d2coding)만 있고 Nanum Gothic Coding과 역할이 겹쳐 제외."
+    },
+    {
+      "family": "Noto Sans KR",
+      "reason": "OFL-1.1 확인(@fontsource-variable/noto-sans-kr 5.3.1). Pretendard와 인상이 겹쳐 제외. 글리프 대체용 폴백이 필요하면 추가 가능."
+    }
+  ]
+}
