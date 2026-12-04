@@ -4,6 +4,7 @@ import { fontFamily } from '../core/fonts.js';
 import { loadFont, loadSceneFonts, numericFamily } from './fonts.js';
 import { validateSvg } from './svg.js';
 import { addInteractions } from './prototype.js';
+import { enableMotion } from './motion.js';
 import { isField } from '../core/interaction.js';
 
 /** @typedef {import('../core/scene.js').Box} Box */
@@ -244,7 +245,8 @@ async function measureOps(initial, prepared, base) {
         const size = props[axis], requested = requestedSize[axis], limit = measured[parent.id].box[axis];
         const start = props[origin] ?? node[origin];
         if (typeof size === 'number' && requested !== undefined && start >= 0 && start < limit) {
-          props[axis] = Math.min(requested === limit ? requested : size, limit - start);
+          const dimension = requested === limit ? requested : size;
+          props[axis] = parent.clip === false ? dimension : Math.min(dimension, limit - start);
         }
       }
     }
@@ -483,14 +485,17 @@ async function draw(scene, base, overlay, frame) {
 /** @param {Scene} scene @param {string} frame @param {string} base @param {string} [playUrl] */
 async function exportMarkup(scene, frame, base, playUrl) {
   const nodes = descendants(scene, frame).map(id => scene.nodes[id]);
-  const interactive = nodes.some(node => node.role || node.link || node.states);
+  const board = scene.nodes[frame];
+  const interactive = (board.motion ? [board, ...nodes] : nodes).some(node => node.role || node.link || node.states);
   const measured = interactive ? await draw(scene, base, null, frame) : {};
   const rendered = renderScene(scene, asset => (playUrl ? base : './assets/') + encodeURIComponent(asset), frame, interactive);
   const interactions = interactive ? addInteractions(scene, rendered, measured, link => link.url ??
-    (playUrl ? playUrl + '?frame=' + encodeURIComponent(link.frame ?? '') :
+    (playUrl ? playUrl + (playUrl.includes('?') ? '&' : '?') + 'frame=' + encodeURIComponent(link.frame ?? '') :
       './' + (link.frame === scene.document.root ? 'index.html' : link.frame + '.html')), Boolean(playUrl)) :
     { css: '', forms: '', script: '' };
   const { root, elements } = rendered;
+  const motion = root.matches('[data-motion]') || root.querySelector('[data-motion]') ?
+    '<script>(' + enableMotion.toString() + ')();</script>' : '';
   /** @type {Map<string,HTMLElement[]>} */
   const groups = new Map();
   for (const element of elements.values()) {
@@ -502,13 +507,14 @@ async function exportMarkup(scene, frame, base, playUrl) {
   const rules = [];
   for (const [name, group] of groups) {
     const shared = [...group[0].style].filter(property => group.every(node =>
-      node.style.getPropertyValue(property) === group[0].style.getPropertyValue(property)));
+      node.style.getPropertyValue(property) === group[0].style.getPropertyValue(property) &&
+      !node.style.getPropertyPriority(property)));
     if (shared.length) rules.push('.' + name + '{' + shared.map(property =>
       property + ':' + group[0].style.getPropertyValue(property)).join(';') + '}');
     for (const node of group) for (const property of shared) node.style.removeProperty(property);
   }
   return interactions.css + (rules.length ? '<style>' + rules.join('\n') + '</style>\n' : '') +
-    root.outerHTML + interactions.forms + interactions.script;
+    root.outerHTML + interactions.forms + interactions.script + motion;
 }
 
 /** @typedef {{font:string,weight?:number,label?:string}} FontPreview */

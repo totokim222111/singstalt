@@ -2,13 +2,15 @@ import { copyFile, mkdir, readFile, readdir, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { defaultGrid, defaultTokens, gridBox, snap, contains, roots, descendants, applyOperation, getNode, layoutRules } from '../core/scene.js';
+import { motionLabel } from '../core/motion.js';
 import { readSample, normalizeSample, sampleColors, sampleBounds, compareImages } from './images.js';
 import { liveSession, replaceFile, sampleName, saveSession } from './store.js';
-import { applyOps, assetBase, frameBox, getFrame, checkTokenNames, collectWarnings } from './operations.js';
+import { applyOps, assetBase, frameBox, getFrame, checkTokenNames, checkMotion, collectWarnings } from './operations.js';
 import { exportFonts, fontList, fontWeights, requireFont } from './fonts.js';
 import { fontKey } from '../core/fonts.js';
 import { assetSets, getIcon } from './icons.js';
 import { frameDimensions, kitGrid, getKit, composeSamplePrompt } from './kits.js';
+import { getEffect, listEffects } from './effects.js';
 import { nodeProps } from './schema.js';
 import { compareNodes, inkSample, sampleShapes } from './measurement.js';
 import { sampleTable } from './table-sample.js';
@@ -71,11 +73,11 @@ function htmlText(value) {
   return value.replace(/[&<>"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[char] ?? char);
 }
 
-/** @param {string} title @param {string} fonts @param {string} body */
-function htmlPage(title, fonts, body) {
+/** @param {string} title @param {string} fonts @param {string} body @param {boolean} [play] */
+function htmlPage(title, fonts, body, play) {
   return '<!doctype html>\n<html lang="ko"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1"><title>' + title + '</title>\n' + fonts +
-    '<style>html,body{margin:0}</style></head><body>\n' + body + '\n</body></html>\n';
+    '<style>html,body{margin:0}' + (play ? 'html{scrollbar-width:thin}' : '') + '</style></head><body>\n' + body + '\n</body></html>\n';
 }
 
 /** @param {Entry['scene']} scene @param {import('../core/scene.js').SceneNode[]} nodes */
@@ -131,8 +133,9 @@ export function viewerState(entry) {
 }
 
 /** @param {Store} store @param {Browser} browser @param {(doc:string,message:Update)=>void} broadcast
- * @param {ReturnType<typeof import('./kits.js').readKits>} kits @param {string} origin @param {number} liveTimeout */
-export function makeService(store, browser, broadcast, kits, origin, liveTimeout) {
+ * @param {ReturnType<typeof import('./kits.js').readKits>} kits
+ * @param {ReturnType<typeof import('./effects.js').readEffects>} effects @param {string} origin @param {number} liveTimeout */
+export function makeService(store, browser, broadcast, kits, effects, origin, liveTimeout) {
   const library = makeLibrary(browser);
   /** @type {Promise<unknown>} */
   let tail = Promise.resolve();
@@ -203,7 +206,7 @@ export function makeService(store, browser, broadcast, kits, origin, liveTimeout
   /** @param {string} id */
   function documentLinks(id) {
     const viewer = origin + '/d/' + id;
-    return { viewer, live: viewer + '/live' };
+    return { viewer, live: viewer + '/live', play: viewer + '/play' };
   }
 
   /** @param {Entry} entry @param {import('../core/scene.js').LayoutEdit[]} edits @param {string} label
@@ -248,7 +251,11 @@ export function makeService(store, browser, broadcast, kits, origin, liveTimeout
     /** @param {string} id */
     getKit: id => getKit(kits, id),
     /** @param {string} kit @param {Parameters<typeof composeSamplePrompt>[1]} input */
-    composeSamplePrompt: (kit, input) => composeSamplePrompt(getKit(kits, kit), input),
+    composeSamplePrompt: (kit, input) => composeSamplePrompt(getKit(kits, kit), input, effects),
+    /** @param {Parameters<typeof listEffects>[1]} filters */
+    listEffects: filters => listEffects(effects, filters),
+    /** @param {string} id */
+    getEffect: id => getEffect(effects, id),
     /** @param {FrameInput & {state?:DocumentState,kit?:string,unit?:number,tokens?:Partial<import('../core/scene.js').Tokens>}} input
      * @param {{id:string,speed?:number}} [demo] */
     async createDocument(input, demo) {
@@ -546,6 +553,7 @@ export function makeService(store, browser, broadcast, kits, origin, liveTimeout
     async wrapInStack(entry, input) {
       const result = await wrapInStack(browser, entry.scene, input);
       if (result.op && result.next) {
+        checkMotion(result.next);
         const batch = { id: randomUUID(), label: result.op.node.name, time: Date.now(), ops: [result.op] };
         await appendBatch(entry, batch, result.next);
       }
@@ -576,6 +584,7 @@ export function makeService(store, browser, broadcast, kits, origin, liveTimeout
           ...(item.type === 'icon' ? ['set=' + (item.set ?? 'lucide')] : []),
           ...(roleOf(item) ? ['role=' + roleOf(item)] : []),
           ...(item.link ? ['link=' + JSON.stringify(item.link)] : []),
+          ...(item.motion ? ['움직임: ' + motionLabel(item.motion)] : []),
           ...(item.asset ? ['asset=' + item.asset] : []),
           ...(!item.visible ? ['hidden'] : [])
         ];
@@ -695,17 +704,17 @@ export function makeService(store, browser, broadcast, kits, origin, liveTimeout
       broadcast(scene.document.id, { type: 'export', url });
       return { path: files[0].path, url, files };
     },
-    /** @param {Entry} entry @param {string} [id] @param {boolean} [content] */
-    async playPage(entry, id, content) {
+    /** @param {Entry} entry @param {string} [id] @param {boolean} [content] @param {boolean} [motionOff] */
+    async playPage(entry, id, content, motionOff) {
       const { scene, frame, base, size } = await frameInfo(entry, id);
       const work = '/d/' + scene.document.id;
-      const play = work + '/play';
+      const play = work + '/play' + (motionOff ? '?motion=0' : '');
       const name = htmlText(scene.nodes[frame].name);
       if (content) {
         const nodes = descendants(scene, frame).map(id => scene.nodes[id]);
         const fonts = [...frameFonts(scene, nodes).keys()].map(family =>
           '<link rel="stylesheet" href="/fonts/' + fontKey(family) + '/faces.css">').join('\n');
-        return htmlPage(name, fonts, await browser.exportMarkup(scene, frame, base, play));
+        return htmlPage(name, fonts, await browser.exportMarkup(scene, frame, base, play), true);
       }
       return '<!doctype html>\n<html lang="ko"><head><meta charset="utf-8">' +
         '<meta name="viewport" content="width=device-width,initial-scale=1"><title>' + name + ' · 싱스탈트</title>' +
@@ -718,7 +727,7 @@ export function makeService(store, browser, broadcast, kits, origin, liveTimeout
         '<h1>' + name + '</h1><a class="sg-play-action" href="' + work + '">작업 화면</a>' +
         '<a class="sg-play-action" href="' + play + '">처음 화면으로</a></header>' +
         '<main class="sg-prototype-stage"><iframe title="' + name + '" width="' + size.w + '" height="' + size.h +
-        '" src="' + play + '?frame=' + frame + '&amp;view=frame"></iframe></main></body></html>';
+        '" src="' + play + (motionOff ? '&amp;' : '?') + 'frame=' + frame + '&amp;view=frame"></iframe></main></body></html>';
     }
   };
 }

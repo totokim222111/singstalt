@@ -12,6 +12,8 @@ import { detectSampleFrames } from './detect.js';
 import { nodesGuide, operationItem } from './node-guide.js';
 import { listPromptTemplates } from './kits.js';
 import { mingPromptFields } from './ming.js';
+import { effectFilters, effectsPromptFields } from './effects.js';
+import { preparePart, preparePartFields } from './prepare-part.js';
 
 /** @typedef {Awaited<ReturnType<typeof import('./store.js').openStore>>} Store */
 /** @typedef {ReturnType<typeof import('./service.js').makeService>} Service */
@@ -99,7 +101,7 @@ function createMcp(store, service, guideDir) {
     if (!args.region && args.inkHeight === undefined && args.inkWidth === undefined) throw new Error('region, inkHeight 또는 inkWidth가 필요합니다.');
     return json(await service.fitText(store.get(args.document), args, args.frame));
   });
-  tool('apply_ops', '최대 40개의 조작을 하나의 묶음으로 검증하고 적용합니다.', {
+  tool('apply_ops', '최대 40개의 조작을 한 묶음으로 검증하고 적용합니다. 노드에 motion을 지정할 수 있습니다.', {
     document, ops: z.array(operationItem()).min(1).max(40).describe('create, update, delete, move, tokens 조작. 상세 참조는 get_guide({ topic: "nodes" }).'),
     label: z.string().max(160).optional()
   }, async args => json(await service.applyOps(store.get(args.document), args.ops, args.label)));
@@ -123,7 +125,7 @@ function createMcp(store, service, guideDir) {
     document, ids: z.array(id).min(2).max(200), name: frameInput.name.optional(),
     direction: z.enum(['row', 'column']).optional(), tolerance: number.min(0).optional()
   }, async args => json(await service.wrapInStack(store.get(args.document), args)));
-  tool('get_tree', '장면을 들여쓴 텍스트로 읽습니다.', {
+  tool('get_tree', '움직임을 포함한 장면의 속성을 들여쓴 텍스트로 읽습니다.', {
     document, frame: id.optional().describe('하위 트리를 읽을 루트 프레임. 생략하면 모든 프레임을 읽습니다.'),
     node: id.optional(), depth: z.number().int().min(0).optional()
   }, async args => text(await service.getTree(store.get(args.document), args.node, args.depth ?? Infinity, args.frame)));
@@ -144,7 +146,7 @@ function createMcp(store, service, guideDir) {
   tool('undo', '마지막 조작 묶음을 취소합니다.', {
     document, batches: z.number().int().min(1).optional()
   }, async args => json(await service.undo(store.get(args.document), args.batches ?? 1)));
-  tool('export_html', '장면을 정적 HTML과 로컬 에셋으로 내보냅니다.', {
+  tool('export_html', '장면을 로컬 에셋과 함께 HTML로 내보냅니다. 노드의 움직임은 브라우저에서 재생됩니다.', {
     document, frame: id.optional().describe('루트 프레임 ID. 생략하면 모든 프레임을 내보냅니다.')
   }, async args => json(await service.exportHtml(store.get(args.document), args.frame)));
   const htmlPath = z.string().trim().min(1);
@@ -194,9 +196,15 @@ function createMcp(store, service, guideDir) {
   }, async args => json(await service.detachInstance(store.get(args.document), args.node)));
   tool('list_kits', '설치된 디자인 키트를 나열합니다.', {}, () => json({ kits: service.listKits() }));
   tool('get_kit', '디자인 키트의 변수를 읽습니다.', { kit: id }, args => json(service.getKit(args.kit)));
+  tool('list_effects', '화면에 넣을 수 있는 연출(겹쳐 놓기와 움직임)의 목록을 읽습니다.',
+    effectFilters, args => json({ effects: service.listEffects(args) }));
+  tool('get_effect', '연출의 시안 조건, 필요한 조각과 배치 방법을 읽습니다.',
+    { id }, args => json(service.getEffect(args.id)));
+  tool('prepare_part', '로컬 조각의 배경과 여백을 다듬고, PNG를 저장한 뒤 다시 만들 부분을 알려 줍니다.',
+    preparePartFields, async args => json(await preparePart(args)));
   const promptText = z.string().max(20000);
   const imageSide = z.number().int().min(64).max(16384);
-  tool('compose_sample_prompt', '디자인 키트로 시안 요청과 프레임 영역을 만듭니다. ming은 프레임마다 레이어 JSON을 만듭니다.', {
+  tool('compose_sample_prompt', '디자인 키트로 시안 요청과 프레임 영역을 만듭니다. effects로 연출과 조각을 설계합니다. ming은 프레임마다 레이어 JSON을 만듭니다.', {
     kit: id, frames: z.array(z.object({ name: frameInput.name, preset: frameInput.preset, width: frameInput.width,
       height: frameInput.height }).strict()).min(1).max(32),
     product: promptText, copy: promptText.optional().describe('화면에 들어갈 내용입니다. ming 이외의 틀에서 필요합니다.'),
@@ -207,7 +215,8 @@ function createMcp(store, service, guideDir) {
     concept: promptText.optional().describe('이 화면만의 시각적 아이디어 한두 문장.'),
     imageSize: z.union([z.string().regex(/^\d+[x×]\d+$/), z.object({ width: imageSide, height: imageSide }).strict()]).optional()
       .describe('이미지 크기입니다. ming은 quality와 프레임 비율에 따라 크기를 계산합니다.'),
-    ...mingPromptFields
+    ...mingPromptFields,
+    ...effectsPromptFields
   }, args => json(service.composeSamplePrompt(args.kit, args)));
   tool('list_prompt_templates', '현재 프롬프트 틀의 id와 첫 줄 설명을 읽습니다.', {}, () => json({ templates: listPromptTemplates() }));
   tool('detect_sample_frames', '이미지에서 배경과 다른 프레임 영역을 찾습니다.', {

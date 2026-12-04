@@ -147,7 +147,7 @@ test('Ming prompt at the MCP entry point', { timeout: 30_000 }, async t => {
 
   await t.test('G9 · tool metadata, generated guide and template listing', async () => {
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 35);
+    assert.equal(tools.length, 38);
     const schema = tools.find(tool => tool.name === 'compose_sample_prompt')?.inputSchema.properties;
     const guide = await call(client, 'get_guide', { topic: 'nodes' });
     assert(!guide.isError && guide.content[0].type === 'text');

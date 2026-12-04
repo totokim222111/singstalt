@@ -1,0 +1,198 @@
+{
+  "checked": "2026-12-04",
+  "effects": [
+    {
+      "id": "breakout",
+      "name": "틀을 벗어난 피사체",
+      "kind": "layer",
+      "driver": "none",
+      "boost": false,
+      "summary": "제품이나 사람이 사진 틀이나 색 띠의 경계를 넘어 다음 구획이나 제목 위로 걸쳐 놓인다. 오려 낸 조각이 따로 있어야 한다.",
+      "fits": "주인공이 분명한 제품, 음식, 장비, 인물. 구획 사이를 이어 주고 싶을 때.",
+      "avoid": "유리, 연기, 머리카락처럼 가장자리가 반투명한 피사체. 빛 방향이 서로 다른 사진을 섞을 때. 걸친 조각이 문구나 버튼을 가릴 때.",
+      "mockup": "{target} is a separate cut-out object that breaks out of its frame: part of it overlaps the edge of the photograph or the boundary between two bands. Its whole outline is visible and crisp, nothing else overlaps it, and it does not cover any text or control. It is lit from the same direction as the picture behind it, and a narrow, dark contact shadow lies on the surface exactly where it rests.",
+      "parts": [
+        { "role": "back", "name": "뒤 배경", "get": "plate", "size": "same", "prompt": "The picture or band that lies behind {target} in the attached mockup, with {target} removed and the surface behind it continued naturally. Keep the soft shadow it casts on the surface. Same framing, light and colour. Add nothing.", "check": [] },
+        { "role": "subject", "name": "피사체", "get": "cutout", "size": "fit", "prompt": "Only {target} from the attached mockup: same angle, material, colours and lighting. The whole object is visible with clear space around it. Isolated: no surface, no cast shadow, no background.", "check": ["alpha", "margin", "no-shadow"] }
+      ],
+      "build": "뒤 배경(사진이나 색 띠)을 먼저 놓고 피사체 조각을 그 위에 올린다. 자식 순서가 겹침 순서다. 피사체가 프레임의 clip 밖으로 나가야 하면 그 프레임의 clip을 끈다. 접지 그림자는 뒤 배경에 남긴다.",
+      "motion": null,
+      "still": "그대로가 완성이다."
+    },
+    {
+      "id": "text-behind",
+      "name": "글자 뒤 피사체",
+      "kind": "layer",
+      "driver": "none",
+      "boost": false,
+      "summary": "큰 제목이 배경과 피사체 사이에 놓여, 사람의 머리나 제품의 윗부분이 글자 일부를 가린다. 글자가 장면 안에 들어가 있는 것처럼 보인다.",
+      "fits": "표지처럼 한 장면이 화면을 채우는 히어로. 제목이 한두 단어로 짧고 클 때.",
+      "avoid": "제목이 길 때. 가려진 글자 때문에 단어를 읽을 수 없을 때. 첫 글자는 가리지 않고, 글자의 70% 이상이 보여야 한다.",
+      "mockup": "{target}: a very large, short headline sits between the background and the subject of the photograph, so the top of the subject covers the lower part of one or two letters. The first letter is not covered and the word stays easy to read. The subject's edge is crisp where it crosses the letters.",
+      "parts": [
+        { "role": "back", "name": "배경 사진", "get": "plate", "size": "same", "prompt": "The background photograph from the attached mockup with the headline and the subject removed, the scene behind them continued naturally. Same framing, light and colour. No text.", "check": [] },
+        { "role": "title", "name": "제목", "get": "text", "prompt": "", "check": [] },
+        { "role": "subject", "name": "피사체", "get": "cutout", "size": "same", "prompt": "Only the subject of the photograph from the attached mockup, in exactly the same position, size and framing as in the mockup, with everything else transparent. Same light and colours. No text, no background, no added shadow.", "check": ["alpha"] }
+      ],
+      "build": "배경 사진, 제목 글자(text 노드), 피사체 조각 순서로 올린다. 피사체 조각은 배경 사진과 같은 크기와 자리에 놓아야 픽셀이 맞는다. 제목은 진짜 글자로 둔다.",
+      "motion": null,
+      "still": "그대로가 완성이다."
+    },
+    {
+      "id": "spin",
+      "name": "도는 원반",
+      "kind": "motion",
+      "driver": "time",
+      "boost": true,
+      "summary": "레코드판, 바퀴, 톱니, 다이얼, 접시처럼 실제로 도는 물건이 제자리에서 천천히 돈다. 스크롤하는 동안에는 더 빨리 돌고, 멈추면 원래 속도로 돌아온다.",
+      "fits": "음악, 자동차, 시계, 기계, 요리처럼 주제 안에 도는 물건이 실제로 있을 때.",
+      "avoid": "도는 이유가 없는 로고나 배지. 비스듬히 본 원반(타원은 돌리면 출렁인다). 원반 위에 글자가 많아 읽어야 할 때. 어느 방향에서 봐도 똑같은 원반(돌아도 보이지 않는다. 라벨의 글자나 표식처럼 한쪽에만 있는 것이 있어야 한다).",
+      "mockup": "{target} is drawn exactly from above as one complete, perfect circle (orthographic, no perspective, no tilt). Nothing overlaps it and it touches no edge: there is clear space all around it. It is lit evenly, with no directional highlight and no cast shadow on it, so that it can turn in place. It carries a clearly visible mark on one side only, such as printed text or a logo on its label, so that the rotation can be seen. Anything that stays still, such as an arm, a needle or a pointer, is drawn clearly outside the circle.",
+      "parts": [
+        { "role": "disc", "name": "원반", "get": "circle", "size": "square", "prompt": "Only {target} from the attached mockup, seen exactly from above as one complete, perfect circle, centred, with a small clear margin. Same material and colours. Evenly lit, no directional highlight. It keeps a clearly visible mark on one side only, such as the printed text or logo on its label, so that the rotation can be seen. Isolated: no surface, no cast shadow, no background.", "check": ["alpha", "margin", "circle", "centered", "no-shadow", "turn-visible"] }
+      ],
+      "build": "원반이 시안에서 온전한 원으로 가려지지 않고 그려졌으면 시안에서 정사각형으로 잘라(fromSample) radius를 변의 절반으로 준다. 아니면 조각을 따로 만든다. 그림자는 원반 밑에 돌지 않는 타원으로 따로 둔다(가운데가 어둡고 가장자리가 투명해지는 원형 그라데이션 채움). 바늘처럼 원반에 걸치는 고정 부품은 별도 조각으로 위에 올린다.",
+      "motion": { "type": "spin", "turn": 8, "boost": 4 },
+      "still": "돌지 않는 원반. 그 상태로도 완성된 화면이어야 한다."
+    },
+    {
+      "id": "pump",
+      "name": "왕복하는 부품",
+      "kind": "motion",
+      "driver": "time",
+      "boost": true,
+      "summary": "피스톤, 프레스, 재봉틀 바늘, 도장처럼 한 방향으로 오르내리는 부품이 일정한 박자로 움직인다. 스크롤하는 동안에는 박자가 빨라진다.",
+      "fits": "엔진, 공장, 제조, 수공예처럼 주제 안에 왕복 운동이 실제로 있을 때.",
+      "avoid": "크랭크와 연결봉처럼 관절이 있는 기구(한 방향 왕복만 된다). 움직이는 길에 글자나 다른 그림이 있을 때.",
+      "mockup": "{target} is drawn in a strict side view (orthographic, no perspective). The moving part is complete and clearly separate from the fixed body, shown in the middle of its stroke. The whole length of its travel is visible and empty, and nothing crosses its path. Flat, even lighting.",
+      "parts": [
+        { "role": "body", "name": "고정된 몸체", "get": "plate", "size": "fit", "prompt": "Only the fixed body of {target} from the attached mockup, in the same strict side view, with the moving part removed and the inside of its channel painted along the whole stroke. Same material, colours and flat lighting. Isolated on a transparent background, no cast shadow.", "check": ["alpha", "margin"] },
+        { "role": "mover", "name": "움직이는 부품", "get": "cutout", "size": "fit", "prompt": "Only the moving part of {target} from the attached mockup, in the same strict side view, complete from end to end including the ends that are normally hidden. Same material, colours and flat lighting. Isolated: no background, no cast shadow.", "check": ["alpha", "margin", "no-shadow"] }
+      ],
+      "build": "몸체를 놓고, 움직이는 부품을 행정의 한쪽 끝 자리에 올린다. 부품 앞을 덮는 덮개가 있으면 그 조각을 맨 위에 올린다. 움직이는 거리는 motion의 x나 y로 준다.",
+      "motion": { "type": "pump", "y": -40, "beat": 0.9, "boost": 3 },
+      "still": "행정의 한쪽 끝에 멈춘 부품."
+    },
+    {
+      "id": "marquee",
+      "name": "흐르는 띠",
+      "kind": "motion",
+      "driver": "time",
+      "boost": true,
+      "summary": "문구나 로고, 작은 그림이 반복된 가로 띠가 화면 폭 전체를 가로질러 한 방향으로 흐른다. 스크롤하면 빨라지고, 반대로 스크롤하면 방향이 바뀐다.",
+      "fits": "짧은 구호, 참여 브랜드나 출연진 이름, 재료 이름처럼 나열해도 되는 내용. 구획 사이를 끊어 줄 때.",
+      "avoid": "읽어야 하는 문장이나 숫자. 한 화면에 띠가 둘 이상일 때.",
+      "mockup": "{target} is one horizontal band that runs across the full width of the screen and is cut off by both the left and the right edge, showing that it continues. Its items repeat at an even interval, in one line.",
+      "parts": [
+        { "role": "strip", "name": "띠의 한 마디", "get": "text", "prompt": "", "check": [] }
+      ],
+      "build": "띠를 가로 stack 프레임 하나로 만들고 항목을 한 번만 넣는다. 재생할 때 자동으로 반복하고 넘치는 부분을 가린다. 멈춘 띠도 화면 폭을 채우도록 항목을 배치하고 clip을 켠다. 그림을 반복해야 하면 좌우가 이어지는 조각(seamless)을 따로 만든다.",
+      "motion": { "type": "marquee", "speed": 60, "boost": 3 },
+      "still": "멈춘 띠. 첫 항목이 왼쪽 끝에서 시작한다."
+    },
+    {
+      "id": "parallax",
+      "name": "시차 층",
+      "kind": "motion",
+      "driver": "view",
+      "boost": false,
+      "summary": "배경, 주인공, 앞쪽 소품이 스크롤에 따라 서로 다른 속도로 움직여 깊이가 생긴다.",
+      "fits": "풍경, 일러스트 세계, 여러 소품이 놓인 제품 장면처럼 앞뒤가 분명한 그림.",
+      "avoid": "글이 많은 구획. 층이 둘 미만이거나 다섯을 넘을 때. 움직이는 폭이 커서 어지러울 때(층마다 80px 안쪽).",
+      "mockup": "{target} is built from clearly separate depth planes: a background, the main subject in the middle, and one or two foreground elements near the bottom edge or the corners that slightly overlap the subject. Every plane has crisp edges. Far planes are lighter and lower in contrast than near ones.",
+      "parts": [
+        { "role": "back", "name": "배경 층", "get": "plate", "size": "bleed", "prompt": "Only the background plane of {target} from the attached mockup, with the subject and the foreground elements removed and the scene behind them continued naturally. Extend the picture by about 10% beyond the original frame on every side. Same light and colour.", "check": [] },
+        { "role": "subject", "name": "주인공 층", "get": "cutout", "size": "fit", "prompt": "Only the main subject of {target} from the attached mockup, complete, including the parts hidden behind foreground elements. Same angle, light and colours. Isolated: no background, no cast shadow.", "check": ["alpha", "margin"] },
+        { "role": "front", "name": "앞 층", "get": "cutout", "size": "fit", "prompt": "Only the foreground element of {target} from the attached mockup, complete and slightly larger than it appears. Same light and colours. Isolated: no background, no cast shadow.", "check": ["alpha"] }
+      ],
+      "build": "뒤에서 앞으로 층을 올린다. 배경 층은 틀보다 크게 만들어 clip을 켠 프레임 안에 넣는다. 층마다 motion의 y를 다르게 준다(뒤는 작게, 앞은 크게, 앞 층은 반대 부호도 된다).",
+      "motion": { "type": "parallax", "y": 40 },
+      "still": "모든 층이 제자리에 있는 한 장의 그림."
+    },
+    {
+      "id": "scrub",
+      "name": "스크롤로 돌리고 옮기기",
+      "kind": "motion",
+      "driver": "scroll",
+      "boost": false,
+      "summary": "스크롤한 만큼 물건이 돌거나, 옮겨 가거나, 커진다. 손을 멈추면 그 자리에 멈춘다.",
+      "fits": "다이얼, 뚜껑, 서랍, 렌즈처럼 돌리거나 여는 물건. 제품을 한 바퀴 돌려 보여 줄 때는 위에서 본 모습일 때만.",
+      "avoid": "여러 각도의 사진이 필요한 입체 회전(사진 수십 장이 필요하다). 움직임이 내용을 가릴 때.",
+      "mockup": "{target} is one separate object with clear space around it. Nothing overlaps it, and the space it will move through is empty. It is drawn in the position where its movement starts.",
+      "parts": [
+        { "role": "object", "name": "움직일 물건", "get": "cutout", "size": "fit", "prompt": "Only {target} from the attached mockup, complete, same angle, material, colours and lighting. Isolated: no surface, no background, no cast shadow.", "check": ["alpha", "margin", "no-shadow"] }
+      ],
+      "build": "물건 조각을 움직임이 시작하는 자리에 놓는다. 돌리는 것이면 위에서 본 조각이어야 하고 회전의 중심이 조각의 가운데에 오게 한다. motion에 rotate, x, y, scale 가운데 필요한 것을 준다.",
+      "motion": { "type": "scrub", "rotate": 180 },
+      "still": "시작 자리의 물건."
+    },
+    {
+      "id": "reveal",
+      "name": "드러나는 이미지",
+      "kind": "motion",
+      "driver": "view",
+      "boost": false,
+      "summary": "사진이 화면에 들어올 때 한쪽에서부터 열리듯 드러난다. 한 번만 일어난다.",
+      "fits": "구획을 여는 큰 사진 한 장. 긴 페이지에서 주요 사진 두세 장.",
+      "avoid": "모든 요소에 거는 것(가장 흔한 남용이다). 글자에 걸어 읽기를 늦추는 것. 첫 화면의 주인공 사진.",
+      "mockup": "{target} is a large photograph in a clean rectangle with straight edges and nothing overlapping it.",
+      "parts": [],
+      "build": "사진은 평소처럼 시안에서 잘라 올린다. motion의 from으로 열리는 방향을 준다.",
+      "motion": { "type": "reveal", "from": "bottom", "duration": 0.7 },
+      "still": "처음부터 다 보이는 사진."
+    },
+    {
+      "id": "pointer",
+      "name": "포인터를 따라 움직이는 층",
+      "kind": "motion",
+      "driver": "pointer",
+      "boost": false,
+      "summary": "마우스를 움직이면 앞 층과 뒤 층이 서로 다른 폭으로 살짝 따라 움직여 깊이가 느껴진다.",
+      "fits": "히어로의 제품 장면처럼 층이 두세 개인 그림 한 곳. 데스크톱이 주 대상일 때.",
+      "avoid": "터치 기기가 주 대상일 때(아무 일도 일어나지 않는다). 움직이는 폭이 16px를 넘을 때. 글자에 거는 것.",
+      "mockup": "{target} is built from two or three clearly separate depth planes with crisp edges: a background and one or two objects in front of it that do not touch the edges of the picture.",
+      "parts": [
+        { "role": "back", "name": "배경 층", "get": "plate", "size": "bleed", "prompt": "Only the background plane of {target} from the attached mockup, with the objects in front removed and the scene behind them continued naturally. Extend the picture by about 5% beyond the original frame on every side. Same light and colour.", "check": [] },
+        { "role": "front", "name": "앞 층", "get": "cutout", "size": "fit", "prompt": "Only the front object of {target} from the attached mockup, complete. Same angle, light and colours. Isolated: no background, no cast shadow.", "check": ["alpha", "margin"] }
+      ],
+      "build": "배경 층을 clip을 켠 프레임 안에 조금 크게 넣고 앞 층을 위에 올린다. 앞 층일수록 motion의 x, y를 크게 준다.",
+      "motion": { "type": "pointer", "x": 12, "y": 8 },
+      "still": "모든 층이 제자리에 있는 그림."
+    },
+    {
+      "id": "swap",
+      "name": "올리면 바뀌는 이미지",
+      "kind": "motion",
+      "driver": "hover",
+      "boost": false,
+      "summary": "카드나 사진에 마우스를 올리거나 초점이 가면 같은 구도의 다른 사진으로 부드럽게 바뀐다. 터치에서는 누를 때마다 바뀐다.",
+      "fits": "제품 카드(앞과 뒤, 착용한 모습), 공간(낮과 밤), 전과 후가 아닌 '다른 면'을 보여 줄 때.",
+      "avoid": "두 사진의 구도가 달라 튀어 보일 때. 바뀐 사진에만 있는 꼭 필요한 정보.",
+      "mockup": "{target} is a photograph in a clean rectangle with straight edges and nothing overlapping it.",
+      "parts": [
+        { "role": "second", "name": "바뀔 사진", "get": "image", "size": "same", "prompt": "The same {target} as in the attached mockup, from the same camera position with the same framing, light and background, showing its other state as described. Same size and crop.", "check": [] }
+      ],
+      "build": "첫 사진을 놓고, 바뀔 사진을 같은 자리와 크기로 바로 위에 올려 motion을 준다. 둘을 한 프레임으로 묶으면 그 프레임에 올렸을 때 바뀐다.",
+      "motion": { "type": "swap", "duration": 0.3 },
+      "still": "첫 사진."
+    },
+    {
+      "id": "compare",
+      "name": "끌어서 견주기",
+      "kind": "motion",
+      "driver": "drag",
+      "boost": false,
+      "summary": "같은 구도의 두 사진 위에 세로 경계선이 있고, 그 선을 끌어 전과 후를 견준다.",
+      "fits": "전과 후가 내용의 핵심일 때: 보정, 시공, 청소, 복원, 필터.",
+      "avoid": "두 사진의 구도가 픽셀까지 맞지 않을 때. 차이가 작아 선을 끌어도 알아보기 어려울 때.",
+      "mockup": "{target} is one photograph in a clean rectangle, divided by a thin vertical line with a small round handle in the middle: the left side shows the 'before' state and the right side the 'after' state of exactly the same view.",
+      "parts": [
+        { "role": "before", "name": "전 사진", "get": "image", "size": "same", "prompt": "The complete 'before' picture of {target} from the attached mockup: the same view as the left side, continued across the whole frame. No dividing line, no handle. Same framing and light.", "check": [] },
+        { "role": "after", "name": "후 사진", "get": "image", "size": "same", "prompt": "The complete 'after' picture of {target} from the attached mockup: the same view as the right side, continued across the whole frame, matching the 'before' picture pixel for pixel in framing. No dividing line, no handle.", "check": [] }
+      ],
+      "build": "전 사진을 놓고 후 사진을 같은 자리와 크기로 바로 위에 올려 motion을 준다. 경계선과 손잡이는 재생할 때 자동으로 그려진다.",
+      "motion": { "type": "compare", "value": 50 },
+      "still": "설정한 위치에서 왼쪽에는 전 사진, 오른쪽에는 후 사진이 보인다. 선과 손잡이는 재생할 때 생긴다."
+    }
+  ]
+}

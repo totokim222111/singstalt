@@ -285,6 +285,11 @@ export function renderScene(scene, assetUrl, frame, liveStates = false) {
       borderRadius: node.type === 'ellipse' ? '50%' : Array.isArray(node.radius) ? node.radius.map(cssLength).join(' ') : cssLength(node.radius ?? 0),
       overflow: node.clip ? 'hidden' : 'visible'
     });
+    if (node.motion) {
+      element.dataset.motion = JSON.stringify(node.motion);
+      if (node.motion.type === 'swap') style.setProperty('opacity', '0', 'important');
+      if (node.motion.type === 'compare') style.clipPath = 'inset(0 0 0 ' + node.motion.value + '%)';
+    }
     if (stack) {
       const column = parent.direction === 'column';
       const cross = column ? 'w' : 'h';

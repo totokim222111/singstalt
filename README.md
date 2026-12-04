@@ -64,7 +64,7 @@ The interface is in Korean. English glosses are given in brackets below.
 | `/` | Document list. Show it as cards, a grid or rows, search by name and sort. Documents that are being drawn show LIVE. Deleted documents go to the trash (`/trash`), where you can restore them or delete them for good. |
 | `/d/<id>` | Workspace. Compare the mockup and the canvas side by side (나란히), overlay them with a draggable divider (겹쳐), or show the canvas alone (캔버스만). For documents with several frames, pick one frame or all of them. Open the structure (구조) and properties (속성) panels, and click the process record at the bottom to go back to any operation. |
 | `/d/<id>/live` | Full view (크게 보기). The canvas fills the window, for watching or presenting. It follows the agent live; when the work is done, replay and speed controls appear. |
-| `/d/<id>/play` | Prototype (눌러 보기). Click through and type into the screens whose buttons, inputs and links have roles. |
+| `/d/<id>/play` | Prototype (눌러 보기). Use buttons, inputs and links, scroll through tall screens, and see node motion play. |
 
 ![Overlay view: drag the divider to compare the mockup (left) with the canvas (right)](docs/workspace-overlay.png)
 
@@ -180,14 +180,42 @@ npm run ming -- --prompt prompt.json --out sample.png --width 880 --height 1904
 
 The agent's instructions for Ming are in `get_guide({ topic: "ming" })`.
 
+## Effects: layering and motion
+
+A mockup is one flat picture. A record that spins, an image that reacts to scrolling, or a subject that breaks out of its photo only works if the picture can be taken apart, so the agent has to plan for it before the mockup is made.
+
+![A record spinning in the prototype: three moments 0.7 seconds apart](docs/effect-spin.png)
+
+1. The agent picks an effect from the catalogue (`list_effects`, `get_effect`). Each entry says what it suits and when to avoid it.
+2. `compose_sample_prompt({ effects: [{ id, target, note }] })` adds the conditions to the mockup prompt (a spinning object is drawn exactly from above as a complete circle with nothing overlapping it) and returns the list of parts to make, with a prompt for each.
+3. Parts are cropped from the mockup or generated separately with a transparent background, then cleaned and checked with `prepare_part`: it removes a flat background, trims and centres the part, and checks that a circle is complete, that no shadow is baked in, that no halo is left on the edge, and that a spinning part has a mark that makes the rotation visible.
+4. On the canvas the parts are stacked as image nodes, and a node gets a `motion` value. Motion plays in the prototype (`/d/<id>/play`) and in the exported HTML. The workspace, screenshots and PowerPoint show the still state, which must be a finished design on its own.
+
+| Effect | Reacts to | What it is |
+|---|---|---|
+| `breakout` | nothing (layering) | A subject that crosses the edge of its photo or band |
+| `text-behind` | nothing (layering) | A headline between the background and the subject |
+| `spin` | time, faster while scrolling | A record, wheel or dial turning in place |
+| `pump` | time, faster while scrolling | A piston or press moving back and forth |
+| `marquee` | time, scroll speed and direction | A band of words flowing across the page |
+| `parallax` | scroll position | Depth planes moving at different speeds |
+| `scrub` | scroll position | An object that turns, moves or grows as you scroll |
+| `reveal` | entering the screen | A photo that opens once |
+| `pointer` | pointer position | Planes that shift slightly with the mouse |
+| `swap` | hover or focus | A photo that changes to a second one |
+| `compare` | dragging | A divider between a before and an after photo |
+
+Motion respects `prefers-reduced-motion`, and `?motion=0` turns it off. Left out on purpose: multi-angle scroll sequences, 3D and WebGL, pinned and horizontal scroll sections, cursor decorations. The agent's instructions are in `get_guide({ topic: "effects" })`.
+
 ## Tools
 
-There are 35 MCP tools.
+There are 38 MCP tools.
 
 | Group | Tools |
 |---|---|
 | Start and status | `get_guide`, `create_document`, `create_frame`, `list_documents`, `set_request`, `set_status` |
 | Mockups | `compose_sample_prompt`, `list_prompt_templates`, `detect_sample_frames`, `set_sample` |
+| Effects | `list_effects`, `get_effect`, `prepare_part` |
 | Drawing | `apply_ops`, `wrap_in_stack`, `define_component`, `detach_instance`, `undo` |
 | Alignment and checks | `align`, `distribute`, `match_size`, `check_layout` |
 | Viewing | `get_tree`, `screenshot` |
@@ -203,6 +231,7 @@ Included:
 - 7 icon sets with 28,165 icons
 - 5 design kits: `neutral`, `editorial`, `bold`, `soft`, `technical`
 - 4 mockup prompt templates
+- 11 effects: layering and motion that mockups can be designed for
 
 ## Export
 

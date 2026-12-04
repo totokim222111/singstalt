@@ -38,6 +38,30 @@ const align = z.enum(['start', 'center', 'end', 'stretch']);
 const justify = z.enum(['start', 'center', 'end', 'space-between', 'space-around', 'space-evenly']);
 const sizing = z.enum(['fixed', 'hug', 'fill']);
 export const rotation = number.meta({ description: '상자 가운데를 기준으로 시계 방향 회전(도).', default: 0 });
+/** @param {number} max */
+const distance = max => z.number().min(-max).max(max);
+const boost = z.number().min(0).max(20);
+const reverse = z.boolean().default(false);
+/** @param {number} max */
+const axes = max => ({ x: distance(max).default(0), y: distance(max).default(0) });
+/** @param {{x:number,y:number}} value */
+const moves = ({ x, y }) => x !== 0 || y !== 0;
+const needsDistance = 'x, y 중 하나는 0이 아니어야 합니다.';
+export const motion = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('spin'), turn: z.number().min(0.2).max(600).default(8), boost: boost.default(4), reverse }),
+  z.strictObject({ type: z.literal('pump'), ...axes(2000), beat: z.number().min(0.1).max(60).default(0.9),
+    boost: boost.default(3) }).refine(moves, needsDistance),
+  z.strictObject({ type: z.literal('marquee'), speed: z.number().min(1).max(2000).default(60), boost: boost.default(3), reverse }),
+  z.strictObject({ type: z.literal('parallax'), ...axes(400) }).refine(moves, needsDistance),
+  z.strictObject({ type: z.literal('scrub'), rotate: distance(3600), x: distance(4000), y: distance(4000),
+    scale: z.number().min(0.1).max(10) }).partial({ rotate: true, x: true, y: true, scale: true })
+    .refine(value => Object.keys(value).length > 1, 'rotate, x, y, scale 중 하나 이상을 입력하세요.'),
+  z.strictObject({ type: z.literal('reveal'), from: z.enum(['bottom','top','left','right','center','fade']).default('bottom'),
+    duration: z.number().min(0.1).max(5).default(0.7) }),
+  z.strictObject({ type: z.literal('pointer'), ...axes(64) }).refine(moves, needsDistance),
+  z.strictObject({ type: z.literal('swap'), duration: z.number().min(0.05).max(3).default(0.3) }),
+  z.strictObject({ type: z.literal('compare'), value: z.number().min(0).max(100).default(50) })
+]).nullable().describe('눌러 보기와 HTML에서 재생할 움직임. null로 지웁니다. 범위와 조건은 get_guide({ topic: "effects" })를 참고하세요.');
 export const layoutIgnore = z.array(layoutRule).max(layoutRules.length).describe('이 노드를 제외할 정렬 검사 규칙.');
 export const nodeLink = z.union([
   z.object({ frame: id }).strict(), z.object({ url: z.url({ protocol: /^https?$/ }) }).strict()
@@ -76,6 +100,7 @@ const common = z.object({
   opacity: z.number().min(0).max(1).meta({ description: '불투명도.', default: 1 }),
   visible: z.boolean().meta({ description: '레이어 표시 여부.', default: true }),
   rotation,
+  motion,
   layoutIgnore,
   col: z.number().int().min(1).describe('루트 격자의 시작 열. span과 함께 지정.'),
   span: z.number().int().min(1).describe('루트 격자에서 차지하는 열 수.'),
@@ -152,7 +177,7 @@ export const instanceInput = z.object({
   component: short.describe('복제할 컴포넌트 이름 또는 ID.'),
   overrides: z.record(z.string(), z.unknown()).optional().describe('컴포넌트에 등록된 속성의 재정의 값.'),
   name: common.shape.name.optional(), x: common.shape.x.optional(), y: common.shape.y.optional(),
-  rotation: rotation.optional(), layoutIgnore: layoutIgnore.optional(),
+  rotation: rotation.optional(), layoutIgnore: layoutIgnore.optional(), motion: motion.optional(),
   w: positive.optional().describe('인스턴스 너비(px).'), h: positive.optional().describe('인스턴스 높이(px).')
 }).strict();
 export const operation = z.discriminatedUnion('op', [

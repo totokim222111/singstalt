@@ -41,6 +41,7 @@ export async function startBrowser() {
         const context = await browser.newContext({ viewport:{ width, height }, deviceScaleFactor:1 });
         try {
           const local = await context.newPage();
+          await local.addInitScript(() => Object.defineProperty(window, Symbol.for('singstalt.staticDocument'), { value:true }));
           await local.goto(pathToFileURL(file).href, { waitUntil:'load' });
           return await local.evaluate(extractSlide, { width, height });
         } finally { await context.close(); }

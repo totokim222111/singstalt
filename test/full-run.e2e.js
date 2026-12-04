@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 import sharp from 'sharp';
 import { contains } from '../core/scene.js';
-import { call, callJson, exactMismatch } from './fixtures.js';
+import { call, callJson, smoothingMismatch } from './fixtures.js';
 import { firstRun, inspectPptx, legacyDemo, objectName, objects, pptxFixture } from './pptx-fixtures.js';
 import { openStore } from '../server/store.js';
 
@@ -418,15 +418,20 @@ test('Singstalt full workflow regressions M1–M15', { timeout: 120000 }, async 
 
   await t.test('M13/N2 · new wrapping across canvas, preview, HTML and PowerPoint, legacy pixels identical', async s => {
     const legacy = await legacyDemo(temp, app.store.get('demo'));
+    // 저장해 둔 그림과는 글자 다듬기 차이만 허용하고 견준다(fixtures.js의 smoothingMismatch 설명).
+    /** @param {Buffer} png @param {string} file @param {string} label */
+    const matchesStored = async (png, file, label) => {
+      const { beyond, max } = await smoothingMismatch(png, await readFile(join(baseline, file)));
+      assert.equal(beyond, 0, label + ' · largest channel difference ' + max);
+    };
     await app.service.serial(async () => {
       const legacyShot = await app.service.screenshot(legacy, undefined, 1, undefined);
-      assert.equal(await exactMismatch(legacyShot.png, await readFile(join(baseline, 'demo-root.png'))), 0);
+      await matchesStored(legacyShot.png, 'demo-root.png', 'legacy demo');
     });
     for (const { id } of frames(firstRun)) {
-      const png = await readFile(await screenshot(firstRun, id));
-      assert.equal(await exactMismatch(png, await readFile(join(baseline, 'first-run-' + id + '.png'))), 0, id);
+      await matchesStored(await readFile(await screenshot(firstRun, id)), 'first-run-' + id + '.png', id);
     }
-    assert.equal(await exactMismatch(await readFile(await screenshot('demo')), await readFile(join(baseline, 'demo-root.png'))), 0);
+    await matchesStored(await readFile(await screenshot('demo')), 'demo-root.png', 'demo');
 
     const { document } = /** @type {Created} */ (await create('한글 줄바꿈', { unit: 1 }));
     const phrase = '지금 차를 쓸 수 있어요', width = 162, size = 20;

@@ -5,6 +5,7 @@ import { requireFont } from './fonts.js';
 import { assetSets } from './icons.js';
 import { composeMingPrompt } from './ming.js';
 import { sampleAspectError, sampleAspectTolerance } from './images.js';
+import { effectDetails, planEffects, separablePartsPrompt } from './effects.js';
 
 export const presets = { mobile: [390, 844], tablet: [834, 1194], desktop: [1440, 900], 'desktop-wide': [1536, 1024] };
 const schema = z.object({
@@ -36,6 +37,17 @@ function readPrompt(key) {
   const comment = first.match(/^<!--\s*(.*?)\s*-->$/);
   return { description: comment?.[1] ?? first,
     content: comment ? content.slice(first.length).replace(/^\r?\n/, '') : content };
+}
+
+/** @param {string} content @param {string} key */
+function withEffectSlots(content, key) {
+  if (!['default', 'master', 'plain'].includes(key)) return content;
+  // The shared server can still be running the previous code while live-reloading these files.
+  // Add the slots in memory so its existing prompts never see placeholders it cannot expand.
+  const scope = key === 'master' ? '' : '{{effectScope}}';
+  content = content.replace(/(\{\{imagery\}\})(\r?\n)/, '$1{{effects}}$2' + scope);
+  if (key === 'default') content = content.replace(/^(BUILDABLE\.[^.]+\.) /m, '$1 {{effectScope}}');
+  return content;
 }
 
 export function listPromptTemplates() {
@@ -85,7 +97,7 @@ export function kitGrid(kit, frame) {
   return (frame.preset === 'mobile' || (!frame.preset && width <= 600)) ? kit.grid.mobile : kit.grid.desktop;
 }
 
-/** @typedef {{frames:FrameInput[],product:string,copy?:string,imagery?:string,notes?:string,template?:string,concept?:string,fonts?:Partial<Kit['fonts']>,imageSize?:{width:number,height:number}|string} & import('./ming.js').MingInput} PromptInput */
+/** @typedef {{frames:FrameInput[],product:string,copy?:string,imagery?:string,notes?:string,template?:string,concept?:string,fonts?:Partial<Kit['fonts']>,imageSize?:{width:number,height:number}|string,effects?:import('./effects.js').EffectPlacement[]} & import('./ming.js').MingInput} PromptInput */
 
 /** @param {Kit} kit @param {PromptInput} input */
 function promptValues(kit, input) {
@@ -100,14 +112,21 @@ function promptValues(kit, input) {
   };
 }
 
-/** @param {Kit} kit @param {PromptInput} input */
-export function composeSamplePrompt(kit, input) {
+/** @param {Kit} kit @param {PromptInput} input @param {Parameters<typeof planEffects>[0]} catalog */
+export function composeSamplePrompt(kit, input, catalog) {
   const frames = input.frames.map(frame => {
     const [w, h] = frameDimensions(frame);
     return { name: frame.name, w, h };
   });
+  const planned = input.effects?.length ? planEffects(catalog, input.effects, frames) : undefined;
   if (input.template === 'ming') {
-    return composeMingPrompt(frames, input, readPrompt('ming').content, promptValues(kit, input), kit.colors);
+    const result = composeMingPrompt(frames, input, readPrompt('ming').content, promptValues(kit, input), kit.colors);
+    if (!planned) return result;
+    const details = effectDetails(planned, result.prompts.map(({ frame, width: w, height: h }) => ({ frame, w, h })));
+    return { ...result, ...details, warnings: [...result.warnings, ...details.warnings, {
+      code: 'effects_in_layers',
+      message: '연출 조건을 layers의 description에 직접 적으세요.\n' + planned.plan.map(({ mockup }) => '- ' + mockup).join('\n')
+    }] };
   }
   if (input.copy === undefined) throw new Error('copy를 지정하세요.');
   const portrait = frames.length === 1 && frames[0].h > frames[0].w;
@@ -138,6 +157,8 @@ export function composeSamplePrompt(kit, input) {
   });
   const values = {
     ...promptValues(kit, input),
+    effects: planned ? separablePartsPrompt(planned.plan) : '',
+    effectScope: planned ? 'For everything outside the listed separable parts, the following rules apply. ' : '',
     frames: (fullBleed ? 'Show one screen filling the entire image edge to edge. ' :
       'Show ' + frames.length + (frames.length === 1 ? ' screen' : ' screens') +
       ' in one image with clear outer margins and gaps. Use a solid-color background outside the screens. ') + frameLines.join(' ')
@@ -145,7 +166,8 @@ export function composeSamplePrompt(kit, input) {
   const key = input.template ?? 'default';
   const ids = promptIds();
   if (!ids.includes(key)) throw new Error('프롬프트 틀을 찾을 수 없습니다. ' + key + ' · 사용 가능: ' + ids.join(', '));
-  const prompt = readPrompt(key).content.replace(/\{\{(\w+)\}\}/g, (placeholder, key) =>
+  const content = readPrompt(key).content;
+  const prompt = (planned ? withEffectSlots(content, key) : content).replace(/\{\{(\w+)\}\}/g, (placeholder, key) =>
     Object.hasOwn(values, key) ? values[/** @type {keyof typeof values} */ (key)] : placeholder);
-  return { prompt, size: width + 'x' + height, regions };
+  return { prompt, size: width + 'x' + height, regions, ...(planned ? effectDetails(planned, regions) : {}) };
 }

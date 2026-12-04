@@ -8,6 +8,7 @@ import { startBrowser } from './browser.js';
 import { viewerIcons } from './icons.js';
 import { fontCss, fontFile, legacyFontPaths } from './fonts.js';
 import { readKits } from './kits.js';
+import { readEffects } from './effects.js';
 import { handleMcp } from './mcp.js';
 import { makeService, viewerState } from './service.js';
 import { openStore, optionalStat, replaceFile } from './store.js';
@@ -69,7 +70,7 @@ async function readIds(req) {
   return [...new Set(ids)];
 }
 
-/** @param {{port?:number,dataDir?:string,kitsDir?:string,guideDir?:string,managed?:boolean}} [options] */
+/** @param {{port?:number,dataDir?:string,kitsDir?:string,effectsPath?:string,guideDir?:string,managed?:boolean}} [options] */
 export async function startServer(options = {}) {
   const { port, dataDir, liveTimeout } = { ...serverConfig(), ...options };
   const sockets = new WebSocketServer({ noServer: true });
@@ -170,7 +171,8 @@ export async function startServer(options = {}) {
         if (frame !== undefined && (!Object.hasOwn(entry.scene.nodes, frame) || entry.scene.nodes[frame].parent !== null)) {
           return json(res, 404, { error: '프레임을 찾을 수 없습니다.' });
         }
-        const body = await service.serial(() => service.playPage(entry, frame, url.searchParams.get('view') === 'frame'));
+        const body = await service.serial(() => service.playPage(entry, frame, url.searchParams.get('view') === 'frame',
+          url.searchParams.get('motion') === '0'));
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }).end(head ? undefined : body);
         return;
       }
@@ -254,6 +256,7 @@ export async function startServer(options = {}) {
     if (!address || typeof address === 'string') throw new Error('HTTP 포트를 열 수 없습니다.');
     const origin = 'http://127.0.0.1:' + address.port;
     const kits = readKits(options.kitsDir ? pathToFileURL(join(options.kitsDir, '/')) : undefined);
+    const effects = readEffects(options.effectsPath);
     const store = await openStore(dataDir);
     browser = await startBrowser();
     const service = makeService(store, browser, (id, event) => {
@@ -264,7 +267,7 @@ export async function startServer(options = {}) {
           if (event.type === 'trashed') socket.close(4004);
         }
       }
-    }, kits, origin, liveTimeout);
+    }, kits, effects, origin, liveTimeout);
     await browser.open(origin);
     if (options.managed) {
       await replaceFile(dataDir, 'server.pid', String(process.pid) + '\n');

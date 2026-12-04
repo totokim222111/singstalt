@@ -1,4 +1,4 @@
-import { descendants, getNode } from './scene.js';
+import { descendants, getNode, withoutNullMotion } from './scene.js';
 
 /** @typedef {import('./scene.js').Scene} Scene */
 /** @typedef {import('./scene.js').SceneNode} SceneNode */
@@ -42,7 +42,7 @@ function materialize(scene, root, definition) {
     if (copyNode.type === 'icon' && iconVariantKey(copyNode) !== iconVariantKey(node)) {
       copyNode.icon = scene.iconVariants?.[iconVariantKey(copyNode)];
     }
-    nodes[id] = copyNode;
+    nodes[id] = withoutNullMotion(copyNode);
     children[id] = definition.children[source].map(mapped);
     for (const child of definition.children[source]) copy(child, id);
   }

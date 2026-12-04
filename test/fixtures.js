@@ -80,6 +80,29 @@ export async function exactMismatch(left, right) {
   return count / (a.length / 3);
 }
 
+/**
+ * 저장해 둔 기준 그림과 견줄 때 쓴다. 채널 차이가 `smoothingTolerance`를 넘는 픽셀의 비율과 가장 큰 차이를 돌려준다.
+ *
+ * 같은 코드, 같은 크롬이라도 Windows의 글자 다듬기 값(모니터마다 따로 저장되는 ClearType 대비와 세기)에 따라
+ * 글자 가장자리의 농도가 조금 달라진다. 주 화면이 바뀌면(원격 접속 등) 값이 바뀌어, 한 픽셀도 다르지 않기를
+ * 요구하는 비교는 코드가 그대로여도 통과와 실패를 오간다. 그 차이는 글자 가장자리에만 있었고, 2026-12-04에 잰
+ * 가장 큰 값이 채널당 31이었다. 글자가 1px 옮겨지거나 색·배치가 바뀌면 차이가 훨씬 커서 그대로 걸린다.
+ * @param {Buffer} left @param {Buffer} right
+ */
+export async function smoothingMismatch(left, right) {
+  const [a, b] = await Promise.all([left, right].map(image =>
+    sharp(image).flatten({ background: '#ffffff' }).toColourspace('srgb').removeAlpha().raw().toBuffer()));
+  if (a.length !== b.length) throw new Error('이미지 크기가 일치하지 않습니다.');
+  let beyond = 0, max = 0;
+  for (let i = 0; i < a.length; i += 3) {
+    const delta = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2]));
+    if (delta > max) max = delta;
+    if (delta > smoothingTolerance) beyond++;
+  }
+  return { beyond: beyond / (a.length / 3), max };
+}
+export const smoothingTolerance = 48;
+
 export const liveViewport = { width: 1440, height: 900 };
 
 /** @param {import('playwright-core').Page} page */

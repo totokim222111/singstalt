@@ -39,6 +39,7 @@ export const nodeStates = /** @type {const} */ (['hover','pressed','focus','disa
  * @property {boolean} visible
  * @property {Fill} [fill]
  * @property {number} [rotation]
+ * @property {import('./motion.js').Motion|null} [motion]
  * @property {LayoutRule[]} [layoutIgnore]
  * @property {NodeRole|null} [role]
  * @property {NodeLink|null} [link]
@@ -167,7 +168,7 @@ export function applyOperation(scene, operation) {
   if (operation.op === 'part') {
     for (const node of [operation.node, ...operation.children]) {
       const parent = /** @type {string} */ (node.parent);
-      nodes[node.id] = node;
+      nodes[node.id] = withoutNullMotion(node);
       children[node.id] = [];
       children[parent] = [...children[parent], node.id];
     }
@@ -204,7 +205,7 @@ export function applyOperation(scene, operation) {
     const node = operation.node;
     if (Object.hasOwn(nodes, node.id)) throw new Error('이미 존재하는 노드입니다. ' + node.id);
     if (node.parent ? getNode(scene, node.parent).type !== 'frame' : node.type !== 'frame') throw new Error('부모는 프레임이어야 합니다.');
-    nodes[node.id] = node;
+    nodes[node.id] = withoutNullMotion(node);
     if (node.parent) children[node.parent] = [...children[node.parent], node.id];
     children[node.id] = [];
   } else {
@@ -243,8 +244,15 @@ export function applyOperation(scene, operation) {
 /** @param {SceneNode} node @param {Props} props @returns {SceneNode} */
 function mergeProps(node, props) {
   const instance = node.instance;
-  return { ...node, ...props, ...(instance && node.id === instance.root && node.id !== instance.source ?
-    { instance: { ...instance, placement: { ...instance.placement, ...props } } } : {}) };
+  return withoutNullMotion({ ...node, ...props, ...(instance && node.id === instance.root && node.id !== instance.source ?
+    { instance: { ...instance, placement: { ...instance.placement, ...props } } } : {}) });
+}
+
+/** @param {SceneNode} node */
+export function withoutNullMotion(node) {
+  if (node.motion !== null) return node;
+  const { motion, ...rest } = node;
+  return rest;
 }
 
 /** @param {Scene} scene @param {Record<string,number>} [heights] */

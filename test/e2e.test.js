@@ -20,6 +20,8 @@ import './full-run.e2e.js';
 import './live.e2e.js';
 import './record-live.e2e.js';
 import './ming.e2e.js';
+import './effects.e2e.js';
+import './motion.e2e.js';
 import './list.e2e.js';
 import './view-modes.e2e.js';
 import './restyle.e2e.js';
@@ -38,7 +40,8 @@ const names = ['get_guide', 'create_document', 'list_documents', 'set_sample', '
   'apply_ops', 'get_tree', 'screenshot', 'compare', 'set_status', 'undo', 'export_html', 'export_pptx', 'search_icons',
   'create_frame', 'wrap_in_stack', 'sample_shapes', 'search_fonts', 'preview_fonts', 'preview_icons',
   'define_component', 'detach_instance', 'list_kits', 'get_kit', 'compose_sample_prompt', 'detect_sample_frames', 'set_request',
-  'sample_table', 'list_prompt_templates', 'align', 'distribute', 'match_size', 'check_layout'];
+  'sample_table', 'list_prompt_templates', 'align', 'distribute', 'match_size', 'check_layout',
+  'list_effects', 'get_effect', 'prepare_part'];
 
 test('Singstalt over Streamable HTTP and Chrome', { timeout: 100000 }, async t => {
   const localData = resolve('evidence');
@@ -101,7 +104,7 @@ test('Singstalt over Streamable HTTP and Chrome', { timeout: 100000 }, async t =
 
   const art = await create('색상 및 경계');
   await callJson(client, 'set_sample', { document: art, path: sample });
-  await t.test('E1 · the SDK lists exactly the 35 documented tools', async s => {
+  await t.test('E1 · the SDK lists exactly the 38 documented tools', async s => {
     const { tools } = await client.listTools();
     assert.deepEqual(tools.map(tool => tool.name).sort(), [...names].sort());
     s.diagnostic(tools.length + ' tools');

@@ -2,6 +2,8 @@ import { z } from 'zod';
 import { imagePath, instanceInput, nodeProps, operation, reference } from './schema.js';
 import { partCreate, partDimensions, partProps } from './parts.js';
 import { mingLayer, mingPromptFields } from './ming.js';
+import { effectsPromptFields, effectPlacement } from './effects.js';
+import { preparePartFields } from './prepare-part.js';
 
 /** @param {z.ZodType} schema */
 function jsonSchema(schema) {
@@ -68,7 +70,11 @@ export function nodesGuide() {
     '## 조작', ...operation.options.map(schema => {
       const op = schema.shape.op.value;
       return ['### ' + op, ...describeFields(schema), '`' + JSON.stringify(examples[op]) + '`'].join('\n');
-    }), '## 노드', ...Object.entries({ ...propsByType(), part: partCreate, instance: instanceInput }).map(([type, props]) =>
+    }), ['## 움직임', '노드와 컴포넌트 인스턴스에 `motion`을 하나씩 줍니다. `null`로 지웁니다.',
+      '눌러 보기와 HTML에서만 재생됩니다. `marquee`는 프레임에, `swap`과 `compare`는 바로 앞 형제가 있는 노드에 줍니다.',
+      '아홉 종류와 값의 범위는 `get_guide({ topic: "effects" })`에서 읽으세요.',
+      '`' + JSON.stringify({ op: 'update', id: '$shape', props: { motion: { type: 'spin', turn: 8, boost: 4 } } }) + '`'].join('\n'),
+    '## 노드', ...Object.entries({ ...propsByType(), part: partCreate, instance: instanceInput }).map(([type, props]) =>
       ['### ' + type, ...describeFields(props), '`' + JSON.stringify({ op: 'create', node: {
         type, ...nodeExamples[/** @type {keyof typeof nodeExamples} */ (type)] } }) + '`'].join('\n')),
     '## 부품', ...Object.entries(partProps).map(([key, props]) => {
@@ -76,6 +82,11 @@ export function nodesGuide() {
       return ['### ' + part, '기본 너비 × 높이 · ' + partDimensions[part].join(' × '), ...describeFields(props),
         '`' + JSON.stringify({ op: 'create', node: { type: 'part', part, props: partExamples[part] } }) + '`'].join('\n');
     }), ['## compose_sample_prompt', '`template: "ming"`은 프레임마다 이미지 크기와 레이어 JSON 프롬프트를 돌려줍니다.',
-      ...describeFields(z.object(mingPromptFields)), '### layers의 항목', ...describeFields(mingLayer),
-      '자세한 예시는 `get_guide({ topic: "ming" })`에서 읽으세요.'].join('\n')].join('\n\n') + '\n';
+      ...describeFields(z.object({ ...mingPromptFields, ...effectsPromptFields })),
+      '### layers의 항목', ...describeFields(mingLayer),
+      '자세한 예시는 `get_guide({ topic: "ming" })`에서 읽으세요.',
+      '### effects의 항목', ...describeFields(effectPlacement),
+      '연출 목록은 `list_effects`, 필요한 조각과 배치 방법은 `get_effect`로 읽으세요.',
+      '자세한 순서는 `get_guide({ topic: "effects" })`에서 읽으세요.',
+      '## prepare_part', ...describeFields(z.object(preparePartFields))].join('\n')].join('\n\n') + '\n';
 }

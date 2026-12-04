@@ -1,4 +1,5 @@
 import { applyOperation, makeScene, operationId, rootOf, roots } from '../core/scene.js';
+import { motionLabel } from '../core/motion.js';
 import { playback } from './playback-config.js';
 import { Stage, element, delay, operationFrame } from './stage.js';
 import { Workspace } from './workspace.js';
@@ -357,6 +358,7 @@ function refreshSelection() {
   if (node.stroke) values.push(['선', node.stroke.color + ' · ' + node.stroke.width + ' px']);
   if (node.radius) values.push(['모서리', Array.isArray(node.radius) ? node.radius.map(length).join(' / ') : length(node.radius)]);
   if (node.type === 'icon') values.push(['선 두께', (node.strokeWidth ?? 2) + ' px']);
+  if (node.motion) values.push(['움직임', motionLabel(node.motion)]);
   if (node.opacity !== 1 || !node.visible) values.push(['표시', node.visible ? number(node.opacity * 100) + '%' : '숨김']);
   fields(props, values);
 }

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { box, color, hex, interactionProps, layoutIgnore, nodeLink, number, positive, rotation } from './schema.js';
+import { box, color, hex, interactionProps, layoutIgnore, motion, nodeLink, number, positive, rotation } from './schema.js';
 import { buildSampledTable, buildList, partName, tableRowFill, validateRows } from './table-parts.js';
 import { requireFont } from './fonts.js';
 
@@ -85,7 +85,7 @@ export const partCreate = z.object({ ...z.object(interactionProps).partial().sha
   name: z.string().min(1).max(160).optional().describe('부품 레이어 이름.'),
   x: number.optional().meta({ description: '부모 왼쪽 기준 px.', default: 0 }), y: number.optional().meta({ description: '부모 위쪽 기준 px.', default: 0 }),
   w: w.optional().describe('부품 너비(px).'), h: h.optional().describe('부품 높이(px). 내용에 맞추는 부품은 실제 높이를 반환합니다.'),
-  rotation: rotation.optional(), layoutIgnore: layoutIgnore.optional(),
+  rotation: rotation.optional(), layoutIgnore: layoutIgnore.optional(), motion: motion.optional(),
   part: z.enum(Object.keys(parts)).describe('확장할 부품 종류.'), props: z.unknown().optional().describe('부품별 입력값.') }).strict();
 
 /** @param {string} name @param {PartNode[]} children @param {Partial<SceneNode>} [props] @returns {PartNode} */

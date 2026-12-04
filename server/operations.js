@@ -28,9 +28,33 @@ import { optionalStat, replaceFile, sampleName } from './store.js';
 export class OperationError extends Error {
   /** @param {number} index @param {unknown} cause */
   constructor(index, cause) {
-    const reason = cause instanceof Error ? cause.message : String(cause);
+    const issue = cause instanceof z.ZodError && cause.issues.find(item => item.path[0] === 'motion');
+    const reason = issue ? motionError(issue) : cause instanceof Error ? cause.message : String(cause);
     super('조작 인덱스 ' + index + ' — ' + reason, { cause });
     this.index = index;
+  }
+}
+
+/** @param {z.core.$ZodIssue} issue */
+function motionError(issue) {
+  const field = issue.path.join('.');
+  switch (issue.code) {
+    case 'unrecognized_keys': return field + '에 허용되지 않는 키가 있습니다. ' + issue.keys.join(', ');
+    case 'too_small': return field + '은(는) ' + issue.minimum + ' 이상이어야 합니다.';
+    case 'too_big': return field + '은(는) ' + issue.maximum + ' 이하여야 합니다.';
+    case 'custom': return field + ' — ' + issue.message;
+    default: return field + '의 값이 올바르지 않습니다. effects 지침에서 종류와 입력값을 확인하세요.';
+  }
+}
+
+/** @param {Scene} scene */
+export function checkMotion(scene) {
+  for (const node of Object.values(scene.nodes)) {
+    const type = node.motion?.type;
+    if (type === 'marquee' && node.type !== 'frame') throw new Error('marquee는 프레임에만 줄 수 있습니다.');
+    if ((type === 'swap' || type === 'compare') && (!node.parent || scene.children[node.parent].indexOf(node.id) < 1)) {
+      throw new Error(type + '에는 같은 부모 안의 바로 앞 형제가 필요합니다. ' + node.name);
+    }
   }
 }
 
@@ -256,7 +280,7 @@ export async function applyOps(browser, entry, ops, label) {
     }
     if (previous?.instance && previous.id !== previous.instance.source &&
         (previous.id !== previous.instance.root || Object.keys(input).some(key =>
-          !['name', 'x', 'y', 'w', 'h', 'opacity', 'visible', 'constraints', 'sizing', 'rotation', 'layoutIgnore'].includes(key) &&
+          !['name', 'x', 'y', 'w', 'h', 'opacity', 'visible', 'constraints', 'sizing', 'rotation', 'layoutIgnore', 'motion'].includes(key) &&
           !Object.hasOwn(interactionProps, key)))) {
       throw new Error('인스턴스의 속성을 고치려면 정의를 편집하거나 연결을 해제하세요.');
     }
@@ -380,6 +404,7 @@ export async function applyOps(browser, entry, ops, label) {
       const raw = operation.parse(incoming);
       if (raw.op !== 'create' || (raw.node.type !== 'part' && raw.node.type !== 'instance')) {
         prepared.push(await prepare(raw, index));
+        checkMotion(scene);
         continue;
       }
       if (raw.ref && refs.has(raw.ref)) throw new Error('중복된 임시 이름입니다. ' + raw.ref);
@@ -416,7 +441,8 @@ export async function applyOps(browser, entry, ops, label) {
         /** @type {string[]} */
         const revealRows = [];
         await expand({ ...part, name: spec.name ?? part.name, x: spec.x ?? part.x, y: spec.y ?? part.y,
-          rotation: spec.rotation, layoutIgnore: spec.layoutIgnore }, parent, index, nodes, partInk, revealRows);
+          rotation: spec.rotation, layoutIgnore: spec.layoutIgnore,
+          ...(spec.motion === undefined ? {} : { motion: spec.motion }) }, parent, index, nodes, partInk, revealRows);
         const [node, ...children] = nodes;
         adjusted.push(...rounded.map(item => ({ index, id: node.id, ...item })));
         for (const field of /** @type {const} */ (['w', 'h'])) {
@@ -451,6 +477,7 @@ export async function applyOps(browser, entry, ops, label) {
         const placement = { ...(spec.name ? { name: spec.name } : {}), x: spec.x ?? 0, y: spec.y ?? 0,
           ...(spec.rotation === undefined ? {} : { rotation: spec.rotation }),
           ...(spec.layoutIgnore === undefined ? {} : { layoutIgnore: spec.layoutIgnore }),
+          ...(spec.motion === undefined ? {} : { motion: spec.motion }),
           ...(spec.w === undefined ? {} : { w: spec.w }), ...(spec.h === undefined ? {} : { h: spec.h }) };
         for (const key of Object.keys(interactionProps)) {
           const value = spec[/** @type {keyof typeof interactionProps} */ (key)];
@@ -471,6 +498,7 @@ export async function applyOps(browser, entry, ops, label) {
         prepared.push({ op });
         if (raw.ref) refs.set(raw.ref, id);
       }
+      checkMotion(scene);
     } catch (error) {
       throw new OperationError(index, error);
     }

@@ -348,7 +348,7 @@ test('Document list and trash in Chrome', { timeout: 115000 }, async t => {
       assert.equal(result.structuredContent?.error, '문서가 휴지통에 있습니다. 뷰어의 휴지통에서 되살릴 수 있습니다.');
       const listing = await callJson(client, 'list_documents');
       assert(!(/** @type {Listing[]} */ (listing.documents)).some(item => item.id === wide));
-      assert.equal((await client.listTools()).tools.length, 35);
+      assert.equal((await client.listTools()).tools.length, 38);
       assert.equal((await post('/api/trash/restore', [wide])).status, 200);
       assert.deepEqual((await api()).find(item => item.id === wide), before);
       assert.deepEqual((await call(client, 'get_tree', { document: wide })).content, tree.content);

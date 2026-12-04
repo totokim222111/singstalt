@@ -71,6 +71,10 @@ function wrapLink(original, tag) {
   link.style.padding = '';
   link.style.display = 'block';
   original.removeAttribute('data-node-id');
+  if (original.hasAttribute('data-motion')) {
+    original.removeAttribute('data-motion');
+    original.style.clipPath = '';
+  }
   original.removeAttribute('class');
   Object.assign(original.style, { position: 'relative', left: '', right: '', top: '', bottom: '',
     width: '100%', height: '100%', background: '', boxShadow: '', border: '', rotate: '', opacity: '1' });
@@ -194,6 +198,7 @@ export function addInteractions(scene, rendered, geometry, href, play) {
         control = document.createElement(tag);
         for (const attr of template.attributes) control.setAttribute(attr.name, attr.value);
         template.removeAttribute('data-node-id');
+        template.removeAttribute('data-motion');
         template.removeAttribute('class');
         template.style.visibility = 'hidden';
         template.setAttribute('aria-hidden', 'true');
@@ -206,7 +211,7 @@ export function addInteractions(scene, rendered, geometry, href, play) {
         Object.assign(control.style, { position: 'absolute', left: -border[0] + 'px', top: -border[1] + 'px', right: 'auto', bottom: 'auto',
           width: 'calc(100% + ' + (border[0] + border[2]) + 'px)', height: 'calc(100% + ' + (border[1] + border[3]) + 'px)',
           padding: [top, right, role === 'textarea' ? Math.min(top, bottom) : bottom, left].map(value => value + 'px').join(' '),
-          visibility: 'inherit', overflow: 'hidden', rotate: 'none' });
+          visibility: 'inherit', overflow: 'hidden', rotate: control.hasAttribute('data-motion') ? template.style.rotate : 'none' });
         element.append(control);
         elements.set(text.id, control);
       } else {
