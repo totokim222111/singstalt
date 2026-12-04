@@ -128,7 +128,7 @@ test('Singstalt fonts, assets, parts and kits', { timeout: 100000 }, async t => 
     } finally { await page.close(); }
   });
 
-  await t.test('G2 · viewer only downloads files from the two used families', async s => {
+  await t.test('G2 · viewer downloads only the two scene families and its UI fonts', async s => {
     await apply(typography, ['Inter', 'Fraunces'].map((font, index) => ({ op: 'create',
       node: { type: 'text', text: 'Brewletter 2026', font, y: index * 56, size: 32 } })));
     const page = await chrome.newPage({ viewport: { width: 1440, height: 900 } });
@@ -143,7 +143,8 @@ test('Singstalt fonts, assets, parts and kits', { timeout: 100000 }, async t => 
       await page.locator('.sg-scene [data-node-type="text"]').last().waitFor();
       await page.evaluate(() => document.fonts.ready.then(() => true));
       const elapsed = performance.now() - start;
-      assert.deepEqual([...new Set([...urls].map(path => path.split('/')[2]))].sort(), ['fraunces', 'inter']);
+      assert.deepEqual([...new Set([...urls].map(path => path.split('/')[2]))].sort(),
+        ['fraunces', 'inter', 'jetbrains-mono', 'noto-serif-kr', 'wanted-sans']);
       s.diagnostic([...urls].join(', ') + '; first ready canvas ' + elapsed.toFixed(1) + 'ms');
     } finally { await page.close(); }
   });

@@ -14,6 +14,13 @@ export function element(selector) {
   return /** @type {HTMLElement} */ (document.querySelector(selector));
 }
 
+/** @param {Operation} op @param {Scene|null} before @param {Scene} after */
+export function operationFrame(op, before, after) {
+  const source = op.op === 'delete' ? before : after;
+  const id = operationId(op);
+  return source?.nodes[id] ? rootOf(source, id).id : '';
+}
+
 /** @param {HTMLElement} node @param {Keyframe[]} keyframes @param {number} duration @param {AbortSignal} signal */
 async function animate(node, keyframes, duration, signal) {
   if (!duration || signal.aborted) return;
@@ -155,7 +162,6 @@ export class Stage {
   y = 0;
   fitted = false;
   cameraMoved = false;
-  showOverlay = false;
   /** @type {{x:number,y:number}|null} */
   pointer = null;
   /** @type {{id:number,startX:number,startY:number,x:number,y:number}|null} */
@@ -164,15 +170,18 @@ export class Stage {
   followFrame = '';
   overview = false;
   selected = '';
-  following = true;
+  frameQuery = new URLSearchParams(location.search).get('frame');
+  following = this.frameQuery === null;
   viewWidth = 0;
 
   /** @param {string} doc @param {boolean} live @param {boolean} showSample
-   * @param {(id:string)=>void} select @param {()=>void} manual */
-  constructor(doc, live, showSample, select, manual) {
+   * @param {(id:string)=>void} select @param {()=>void} followChanged */
+  constructor(doc, live, showSample, select, followChanged) {
     this.doc = doc;
     this.live = live;
     this.showSample = showSample;
+    this.sideBySide = showSample;
+    this.followChanged = followChanged;
     this.preview.className = 'sg-stage-preview';
     document.body.append(this.preview);
     this.view.addEventListener('wheel', event => {
@@ -185,12 +194,12 @@ export class Stage {
       this.y = y - (y - this.y) * zoom / this.zoom;
       this.zoom = zoom;
       this.cameraMoved = true;
-      this.following = false;
-      manual();
+      this.suspendFollow();
       this.transform();
     }, { passive: false });
     this.view.addEventListener('pointerdown', event => {
-      if (event.button !== 0 && event.button !== 1) return;
+      if ((event.button !== 0 && event.button !== 1) ||
+          (event.target instanceof Element && event.target.closest('.sg-wipe, .sg-follow'))) return;
       this.suppressClick = false;
       this.drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, x: this.x, y: this.y };
     });
@@ -203,11 +212,10 @@ export class Stage {
         this.drag.x = this.x;
         this.drag.y = this.y;
         this.view.setPointerCapture(event.pointerId);
+        this.suspendFollow();
       }
       this.suppressClick = true;
       this.cameraMoved = true;
-      this.following = false;
-      manual();
       this.view.classList.add('is-panning');
       this.x = this.drag.x + dx;
       this.y = this.drag.y + dy;
@@ -227,7 +235,7 @@ export class Stage {
     });
     new ResizeObserver(() => {
       this.viewWidth = this.view.clientWidth;
-      if (!this.cameraMoved || (this.live && this.following)) this.fit();
+      if (this.live && (!this.cameraMoved || this.following)) this.fit();
     }).observe(this.view);
   }
 
@@ -250,8 +258,12 @@ export class Stage {
     const { width, height } = this.arrangement;
     if (!width || !height || !this.view.clientWidth || !this.view.clientHeight) return;
     if (this.live) {
-      if (this.overview || (this.showSample && !this.followFrame)) this.fitBox({ x: 0, y: 0, w: width, h: height });
-      else this.follow(this.followFrame || this.arrangement.canvases.keys().next().value || '', this.arrangement, false, true);
+      const frame = this.frameQuery ?? (this.overview || (this.showSample && !this.followFrame) ? 'all' : this.followFrame);
+      if (frame === 'all') this.fitBox({ x: 0, y: 0, w: width, h: height });
+      else {
+        const box = this.frameBox(frame, this.arrangement) ?? this.arrangement.canvases.values().next().value;
+        if (box) this.fitBox(box);
+      }
       return;
     }
     this.fitBox({ x: 0, y: 0, w: width, h: height });
@@ -264,7 +276,9 @@ export class Stage {
     const viewTop = this.view.getBoundingClientRect().top;
     const top = this.live ? Math.max(...['.sg-live-title', '.sg-live-back'].map(selector =>
       element(selector).getBoundingClientRect().bottom - viewTop)) + 12 : 0;
-    const bottom = this.live ? height - (element('.sg-live-bar').getBoundingClientRect().top - viewTop) + 8 : 0;
+    const bar = this.live ? element('.sg-live-bar') : null;
+    // Reserve the bar's layout box even while its entry animation is running.
+    const bottom = bar ? height - (bar.offsetTop - viewTop) + 8 : 0;
     const label = this.live ? Math.max(0, ...[...this.boards.querySelectorAll('.sg-board-label')]
       .map(el => /** @type {HTMLElement} */ (el).offsetHeight)) : 0;
     const labelGap = label ? 9 : 0;
@@ -276,6 +290,13 @@ export class Stage {
     this.transform(smooth);
   }
 
+  /** @param {string} frame @param {Arrangement} arrangement */
+  frameBox(frame, arrangement) {
+    const box = arrangement.canvases.get(frame);
+    const sample = this.showSample && arrangement.samples.get(frame);
+    return box && sample ? { ...box, x: sample.x, w: box.x + box.w - sample.x } : box;
+  }
+
   /** @param {string} frame @param {Arrangement} [arrangement] @param {boolean} [smooth] @param {boolean} [force] */
   follow(frame, arrangement = this.arrangement, smooth = true, force = false) {
     if (!this.live || !frame) return;
@@ -284,19 +305,39 @@ export class Stage {
     const moved = box && previous && (box.x !== previous.x || box.y !== previous.y || box.w !== previous.w || box.h !== previous.h);
     const changed = this.overview || frame !== this.followFrame || moved;
     this.overview = false;
-    this.followFrame = frame;
+    this.trackFrame(frame);
     if (!box || !this.following || (!force && !changed)) return;
-    const target = this.showSample && arrangement.samples.has(frame) ? (() => {
-      const sample = /** @type {Box} */ (arrangement.samples.get(frame));
-      return { x: sample.x, y: box.y, w: box.x + box.w - sample.x, h: box.h };
-    })() : box;
-    this.fitBox(target, smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (changed) this.resetPointer();
+    const animate = smooth && document.documentElement.dataset.motion !== '0' &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.fitBox(this.frameBox(frame, arrangement) ?? box, animate);
+    if (animate) {
+      const transition = this.world.getAnimations().find(animation =>
+        animation instanceof CSSTransition && animation.transitionProperty === 'transform');
+      return transition?.finished.then(() => {}, () => {});
+    }
+  }
+
+  /** @param {string} frame */
+  trackFrame(frame) {
+    if (frame !== this.followFrame) this.resetPointer();
+    this.followFrame = frame;
+  }
+
+  suspendFollow() {
+    this.frameQuery = null;
+    if (!this.following) return;
+    this.following = false;
+    this.followChanged();
   }
 
   resumeFollow() {
     this.following = true;
-    if (this.overview) this.fit();
-    else this.follow(this.followFrame || this.arrangement.canvases.keys().next().value || '', this.arrangement, true, true);
+    this.frameQuery = null;
+    this.cameraMoved = false;
+    const frame = this.arrangement.canvases.has(this.followFrame) ? this.followFrame : this.arrangement.canvases.keys().next().value;
+    if (frame) this.follow(frame, this.arrangement, false, true);
+    this.followChanged();
   }
 
   fitAll() {
@@ -320,29 +361,20 @@ export class Stage {
     this.updateSamples();
   }
 
-  /** @param {boolean} enabled */
-  setOverlay(enabled) {
-    this.showOverlay = enabled;
-    this.updateSamples();
-  }
-
   updateSamples() {
     for (const [id, { canvas, sample }] of this.mounted) {
       const url = this.sampleUrl(id);
-      for (const [image, visible] of [
-        [sample?.querySelector('img'), Boolean(url)],
-        [canvas.querySelector('.sg-sample-overlay'), Boolean(url) && this.showOverlay]
-      ]) {
+      for (const image of [sample?.querySelector('img'), canvas.querySelector('.sg-sample-overlay')]) {
         if (!(image instanceof HTMLImageElement)) continue;
         if (url && image.getAttribute('src') !== url) image.src = url;
         else if (!url) image.removeAttribute('src');
-        image.hidden = !visible;
+        image.hidden = !url || image.classList.contains('sg-sample-overlay');
       }
     }
   }
 
-  /** @param {Scene} scene @param {ReturnType<typeof renderScene>} rendered @returns {Arrangement} */
-  arrange(scene, rendered) {
+  /** @param {Scene} scene @param {ReturnType<typeof renderScene>} rendered @param {boolean} [sideBySide] @returns {Arrangement} */
+  arrange(scene, rendered, sideBySide = this.sideBySide) {
     const frames = roots(scene);
     const sizes = frames.map(frame => {
       if (frame.sizing?.w !== 'hug' && frame.sizing?.h !== 'hug') return { ...frame, w: Number(frame.w) };
@@ -357,10 +389,10 @@ export class Stage {
     const canvases = new Map();
     for (const box of sizes) {
       const origin = { x: box.x - minX, y: box.y - minY, w: box.w, h: box.h };
-      if (this.showSample) samples.set(box.id, origin);
-      canvases.set(box.id, { ...origin, x: origin.x + (this.showSample ? width + gutter : 0) });
+      if (sideBySide) samples.set(box.id, origin);
+      canvases.set(box.id, { ...origin, x: origin.x + (sideBySide ? width + gutter : 0) });
     }
-    return { canvases, samples, width: this.showSample ? width * 2 + gutter : width, height };
+    return { canvases, samples, width: sideBySide ? width * 2 + gutter : width, height };
   }
 
   /** @param {Scene} scene */
@@ -414,23 +446,30 @@ export class Stage {
         board = { canvas, sample, mount, grid };
         this.mounted.set(id, board);
       }
-      const canvasBox = /** @type {Box} */ (arrangement.canvases.get(id));
-      Object.assign(board.canvas.style, position(canvasBox));
-      if (board.sample) Object.assign(board.sample.style, position(/** @type {Box} */ (arrangement.samples.get(id))));
       for (const [element, base] of /** @type {const} */ ([[board.canvas, '캔버스'], [board.sample, '시안']])) {
         if (!(element instanceof HTMLElement)) continue;
         const label = frames.length > 1 ? base + ' · ' + frame.name : base;
         element.setAttribute('aria-label', label);
         const title = /** @type {HTMLElement} */ (element.firstElementChild);
-        title.textContent = label;
+        if (this.live || !title.firstChild) title.textContent = label;
       }
       board.mount.replaceChildren(/** @type {HTMLElement} */ (layout.boards.get(id)));
       if (board.grid.dataset.spec !== JSON.stringify(frame.grid)) this.renderGrid(board.grid, frame);
     }
+    this.positionBoards();
     this.previewContents.replaceChildren();
     this.updateSamples();
     if (!this.fitted || (changed && !this.cameraMoved && !this.live)) this.fit();
     this.setSelection(this.selected);
+  }
+
+  positionBoards() {
+    for (const [id, board] of this.mounted) {
+      const box = this.arrangement.canvases.get(id);
+      if (!box) continue;
+      Object.assign(board.canvas.style, position(box));
+      if (board.sample) Object.assign(board.sample.style, position(this.arrangement.samples.get(id) ?? box));
+    }
   }
 
   /** @param {HTMLElement} grid @param {SceneNode} root */
@@ -469,7 +508,9 @@ export class Stage {
   /** @param {string} id */
   setSelection(id) {
     this.selected = id;
-    const box = this.scene?.nodes[id] ? this.worldBox(this.box(id), rootOf(this.scene, id).id) : null;
+    const frame = this.scene?.nodes[id] ? rootOf(this.scene, id).id : '';
+    const box = frame ? this.worldBox(this.box(id), frame) : null;
+    this.selection.dataset.frame = frame;
     this.selection.hidden = !box;
     this.selection.replaceChildren();
     if (!box) return;
@@ -499,6 +540,11 @@ export class Stage {
     this.cursor.hidden = true;
     this.outline.hidden = true;
     this.outline.querySelectorAll('.sg-handle').forEach(handle => handle.remove());
+  }
+
+  resetPointer() {
+    this.clearMotion();
+    this.pointer = null;
   }
 
   /** @param {{x:number,y:number}} to */
@@ -563,13 +609,16 @@ export class Stage {
   async play(op, next, factor, signal, commit, planned) {
     const id = operationId(op);
     const source = op.op === 'delete' ? this.scene : next;
-    const frame = source?.nodes[id] ? rootOf(source, id).id : this.followFrame;
+    const frame = operationFrame(op, this.scene, next) || this.followFrame;
+    // Start moving before font preparation when the destination board already exists.
+    const entering = (this.overview || frame !== this.followFrame) && this.arrangement.canvases.has(frame);
+    const camera = entering ? this.follow(frame, this.arrangement, Boolean(factor)) : undefined;
     if (op.op !== 'delete') {
       const ready = loadSceneFonts(Object.values(next.nodes), next);
       if (ready) await ready;
     }
     if (!factor || !source || !id) {
-      if (!signal.aborted) { commit(); this.follow(frame, this.arrangement, Boolean(factor)); }
+      if (!signal.aborted) { commit(); this.follow(frame, this.arrangement, false); }
       return;
     }
     const node = source.nodes[id];
@@ -583,7 +632,7 @@ export class Stage {
           width: props.w === undefined ? undefined : style.width, height: props.h === undefined ? undefined : style.height };
       });
       commit();
-      this.follow(frame, this.arrangement);
+      await (camera ?? this.follow(frame, this.arrangement));
       await Promise.all(from.map(move => {
         const current = move && this.rendered?.elements.get(move.id);
         if (!move || !current || !(move.dx || move.dy || move.width || move.height)) return;
@@ -600,7 +649,10 @@ export class Stage {
     const { box, arrangement } = op.op === 'delete' ? { box: this.box(id), arrangement: this.arrangement } : this.plan(next, id);
     const target = this.worldBox(box, frame, arrangement);
     if (!target || !box) { commit(); return; }
-    this.follow(frame, arrangement);
+    await (camera ?? this.follow(frame, arrangement));
+    if (signal.aborted) return;
+    const newBoard = !this.mounted.has(frame) && arrangement.canvases.has(frame);
+    if (newBoard) commit();
     const preload = node.type === 'image' && node.asset ? new Image() : null;
     if (preload && node.asset) preload.src = this.asset(node.asset);
     const decoded = preload?.decode().catch(() => {});
@@ -692,7 +744,7 @@ export class Stage {
           } finally {
             for (const { element, visibility } of contents) element.style.visibility = visibility;
           }
-        } else if (!node.parent || op.op === 'instance') commit();
+        } else if ((!node.parent || op.op === 'instance') && !newBoard) commit();
         return;
       }
       this.outlineBox(previous ?? target);

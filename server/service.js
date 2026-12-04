@@ -709,10 +709,14 @@ export function makeService(store, browser, broadcast, kits, origin, liveTimeout
       }
       return '<!doctype html>\n<html lang="ko"><head><meta charset="utf-8">' +
         '<meta name="viewport" content="width=device-width,initial-scale=1"><title>' + name + ' · 싱스탈트</title>' +
-        '<link rel="stylesheet" href="/viewer/styles.css"><link rel="stylesheet" href="/fonts/pretendard/faces.css">' +
+        '<link rel="stylesheet" href="/viewer/styles.css">' +
+        '<link rel="stylesheet" href="/fonts/noto-serif-kr/faces.css?display=swap">' +
+        '<link rel="stylesheet" href="/fonts/wanted-sans/faces.css?display=swap">' +
+        '<link rel="stylesheet" href="/fonts/jetbrains-mono/faces.css?display=swap">' +
         '<script type="module" src="/viewer/play.js"></script></head><body class="sg-prototype">' +
-        '<header class="sg-prototype-bar"><a class="sg-play-action" href="' + work + '">작업 화면</a>' +
-        '<h1>' + name + '</h1><a class="sg-play-action" href="' + play + '">처음 화면으로</a></header>' +
+        '<header class="sg-prototype-bar"><a class="sg-home" href="/" aria-label="문서 목록"><span class="sg-mark" aria-hidden="true"></span></a>' +
+        '<h1>' + name + '</h1><a class="sg-play-action" href="' + work + '">작업 화면</a>' +
+        '<a class="sg-play-action" href="' + play + '">처음 화면으로</a></header>' +
         '<main class="sg-prototype-stage"><iframe title="' + name + '" width="' + size.w + '" height="' + size.h +
         '" src="' + play + '?frame=' + frame + '&amp;view=frame"></iframe></main></body></html>';
     }

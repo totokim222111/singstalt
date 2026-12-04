@@ -45,6 +45,7 @@ async function captureDemo() {
       console.log('demo-' + percent + '.png · ' + index + ' / ' + operations.length);
     }
 
+    await app.service.setStatus(entry, '브루레터 시안 재생', 'done');
     await page.locator('#restart').click();
     await page.locator('#speed').click();
     await page.getByRole('menuitemradio', { name: '1×', exact: true }).click();
@@ -83,10 +84,10 @@ async function captureDemo() {
     console.log('playback-strip.png · ' + flights + ' flight frames, ' + cursorPositions.size + ' cursor positions, offsets ' +
       offsets.map(offset => offset.toFixed(1)).join('/'));
 
-    await page.locator('#overlay').click();
-    assert(await page.locator('#sample-overlay').isVisible());
-    await page.locator('#overlay').click();
-    assert(!await page.locator('#sample-overlay').isVisible());
+    await page.getByRole('radio', { name: '겹쳐', exact: true }).click();
+    await page.locator('#sample-overlay').waitFor();
+    await page.getByRole('radio', { name: '나란히', exact: true }).click();
+    await page.locator('#sample-overlay').waitFor({ state: 'hidden' });
     const before = await page.locator('.sg-world').evaluate(element => getComputedStyle(element).transform);
     await page.locator('.sg-stage').dispatchEvent('wheel', { clientX: 700, clientY: 600, deltaY: -200 });
     assert.notEqual(await page.locator('.sg-world').evaluate(element => getComputedStyle(element).transform), before);

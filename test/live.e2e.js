@@ -6,7 +6,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright-core';
 import { startServer } from '../server/index.js';
 import { playback } from '../viewer/playback-config.js';
-import { call, callJson, connect, exactMismatch, makeRects } from './fixtures.js';
+import { call, callJson, captureLiveBoards, connect, exactMismatch, liveViewport as viewport, makeRects } from './fixtures.js';
 import { firstRun } from './pptx-fixtures.js';
 
 /** @typedef {import('../server/store.js').DocumentState} DocumentState */
@@ -79,7 +79,6 @@ test('Singstalt persisted live sessions and read-only broadcast playback', { tim
   let app = running = await testServer(data, 45_000);
   let client = connected = await connect(app.origin);
   const chrome = browser = await chromium.launch({ channel: 'chrome', headless: true });
-  const viewport = { width: 1440, height: 900 };
 
   /** @param {string} name @param {DocumentState} [state] */
   const create = (name, state) => /** @type {Promise<Created>} */ (callJson(client, 'create_document', { name, preset: 'desktop', state }));
@@ -174,8 +173,8 @@ test('Singstalt persisted live sessions and read-only broadcast playback', { tim
             opacities: animations.flatMap(animation => animation.effect instanceof KeyframeEffect ?
               animation.effect.getKeyframes().map(frame => frame.opacity) : []) };
         });
-        assert.equal(metrics.width, '8px');
-        assert.equal(metrics.height, '8px');
+        assert.equal(metrics.width, '6px');
+        assert.equal(metrics.height, '6px');
         if (reducedMotion === 'reduce') {
           assert.deepEqual(metrics.periods, []);
           assert.equal(metrics.opacity, '1');
@@ -376,7 +375,7 @@ test('Singstalt persisted live sessions and read-only broadcast playback', { tim
       await waitState(page, 'live');
       const workBar = page.locator('.sg-timeline');
       await workBar.waitFor();
-      await workBar.getByRole('button', { name: '일시정지' }).click();
+      assert(!await workBar.getByRole('button', { name: '일시정지' }).isVisible());
       await workBar.getByRole('slider').press('Home');
       await workBar.getByRole('button', { name: '재생', exact: true }).click();
       await workBar.getByRole('button', { name: '일시정지' }).click();
@@ -411,17 +410,8 @@ test('Singstalt persisted live sessions and read-only broadcast playback', { tim
     const page = await open(firstRun, '/live', { reducedMotion: 'reduce' });
     try {
       await waitState(page, 'done');
-      const boards = page.locator('.sg-canvas .sg-scene');
-      await page.waitForFunction(() => {
-        const boards = [...document.querySelectorAll('.sg-canvas')];
-        return boards.length === 3 && boards.every(node => {
-          const box = node.getBoundingClientRect();
-          return box.x >= 0 && box.right <= innerWidth && box.y >= 0 && box.bottom <= innerHeight;
-        });
-      });
-      assert.equal(await boards.count(), 3);
-      for (const [index, board] of (await boards.all()).entries()) {
-        const mismatch = await exactMismatch(await board.screenshot(), await readFile(join(fixture, 'live-stage-before-' + index + '.png')));
+      for (const [index, png] of (await captureLiveBoards(page)).entries()) {
+        const mismatch = await exactMismatch(png, await readFile(join(fixture, 'live-stage-before-' + index + '.png')));
         assert.equal(mismatch, 0, 'artboard ' + index);
       }
       s.diagnostic('0 differing pixels across 3 artboards');

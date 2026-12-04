@@ -429,11 +429,14 @@ test('Singstalt table, drawing and isolated viewer', { timeout: 180000 }, async 
   await desktop.goto(viewerDoc.viewer);
   await desktop.locator('.sg-canvas .sg-board-label').last().waitFor();
   await t.test('K12 · three narrow artboard labels stay inside their own widths', async s => {
+    await desktop.getByRole('button', { name: '전체', exact: true }).click();
+    await desktop.waitForFunction(() => !document.getAnimations().some(animation => animation.id === 'workspace-camera'));
     const boxes = await desktop.locator('.sg-board-label').evaluateAll(labels => labels.map(label => {
       const el = /** @type {HTMLElement} */ (label);
+      const meta = /** @type {HTMLElement} */ (el.querySelector('.sg-board-meta'));
       const { x, y, width: w, height: h } = el.getBoundingClientRect();
       return { x, y, w, h, boardWidth: el.parentElement?.getBoundingClientRect().width ?? 0,
-        clipped: el.scrollWidth > el.clientWidth, ellipsis: getComputedStyle(el).textOverflow, text: el.textContent };
+        clipped: meta.scrollWidth > meta.clientWidth, ellipsis: getComputedStyle(meta).textOverflow, text: meta.textContent };
     }));
     assert.equal(boxes.length, 6);
     assert(boxes.every(box => box.w <= box.boardWidth + 0.05));

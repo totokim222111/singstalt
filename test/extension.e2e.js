@@ -25,7 +25,8 @@ async function speed(page, name) {
 
 /** @param {Page} page @param {number} current @param {number} total */
 function progress(page, current, total) {
-  return page.waitForFunction(text => document.querySelector('#count')?.textContent === text, '조작 ' + current + ' / ' + total);
+  return page.waitForFunction(text => document.querySelector('#position')?.getAttribute('aria-valuetext') === text,
+    current + ' / ' + total);
 }
 
 /** @param {Page} page @param {number} index */
@@ -108,8 +109,10 @@ test('Singstalt multi-frame, layout, measurements and live replay', { timeout: 1
     try {
       const boards = await page.locator('.sg-canvas').evaluateAll(items => items.map(item => /** @type {HTMLElement} */ (item).style.left));
       assert.deepEqual(boards.map(Number.parseFloat).map((x, _, points) => x - points[0]), [0, 470, 940]);
-      assert.deepEqual(await page.locator('.sg-board-label').allTextContents(),
-        ['시안 · 모바일 첫째', '시안 · 모바일 둘째', '시안 · 모바일 셋째', '캔버스 · 모바일 첫째', '캔버스 · 모바일 둘째', '캔버스 · 모바일 셋째']);
+      const labels = await page.locator('.sg-board-label').evaluateAll(labels => labels.map(label =>
+        [label.querySelector('.sg-board-name')?.textContent, label.querySelector('.sg-board-meta')?.textContent]));
+      assert.deepEqual(labels, ['시안', '캔버스'].flatMap(board =>
+        ['모바일 첫째', '모바일 둘째', '모바일 셋째'].map(name => [board, name + ' · 390 × 844'])));
     } finally { await page.close(); }
     s.diagnostic('x = 0, 470, 940; gaps 80px; PNG 390×844, 780×1688, 390×844');
   });
@@ -397,7 +400,8 @@ test('Singstalt multi-frame, layout, measurements and live replay', { timeout: 1
     s.diagnostic('placeholder before image');
   });
 
-  await t.test('F15 · keyboard speed menu, Escape and overlay switch', async s => {
+  await t.test('F15 · keyboard speed menu, Escape and overlay radio', async s => {
+    await motionPage.locator('#position').press('ArrowLeft');
     const button = motionPage.locator('.sg-speed');
     await button.focus();
     await button.press('Enter');
@@ -411,12 +415,12 @@ test('Singstalt multi-frame, layout, measurements and live replay', { timeout: 1
     assert.equal(await motionPage.getByRole('menuitemradio', { name: '4×' }).getAttribute('aria-checked'), 'true');
     assert.equal(await motionPage.getByRole('menuitemradio', { name: '1×' }).getAttribute('aria-checked'), 'false');
     await motionPage.keyboard.press('Escape');
-    assert(!(await menu.isVisible()));
-    const toggle = motionPage.getByRole('switch', { name: '시안 겹쳐 보기' });
+    await motionPage.locator('#speed-menu').waitFor({ state: 'hidden' });
+    const toggle = motionPage.getByRole('radio', { name: '겹쳐', exact: true });
     assert.equal(await toggle.getAttribute('aria-checked'), 'false');
     await toggle.click();
     assert.equal(await toggle.getAttribute('aria-checked'), 'true');
-    assert(await motionPage.locator('#sample-overlay').isVisible());
+    await motionPage.locator('#sample-overlay').waitFor();
     s.diagnostic('4× checked; Escape closed; overlay enabled');
   });
   await motionPage.close();

@@ -54,6 +54,20 @@ export function makeRects(count, start = 0) {
   }));
 }
 
+/** @param {Client} client @param {string} name @param {number} count @param {number} groups */
+export async function makeTimelineDocument(client, name, count, groups) {
+  const { document: { id } } = /** @type {{document:{id:string}}} */ (await callJson(client, 'create_document', {
+    name, width: 1536, height: 1024
+  }));
+  for (let group = 0; group < groups; group++) {
+    const start = Math.floor(count * group / groups);
+    const end = Math.floor(count * (group + 1) / groups);
+    await callJson(client, 'apply_ops', { document: id, ops: makeRects(end - start, start), label: '묶음 ' + (group + 1) });
+  }
+  await callJson(client, 'set_status', { document: id, state: 'done' });
+  return id;
+}
+
 /** @param {Buffer} left @param {Buffer} right */
 export async function exactMismatch(left, right) {
   const [a, b] = await Promise.all([left, right].map(image =>
@@ -64,4 +78,22 @@ export async function exactMismatch(left, right) {
     if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2]) count++;
   }
   return count / (a.length / 3);
+}
+
+export const liveViewport = { width: 1440, height: 900 };
+
+/** @param {import('playwright-core').Page} page */
+export async function captureLiveBoards(page) {
+  await page.waitForFunction(() => {
+    const boards = [...document.querySelectorAll('.sg-canvas')];
+    return boards.length === 3 && boards.every(node => {
+      const box = node.getBoundingClientRect();
+      return box.x >= 0 && box.right <= innerWidth && box.y >= 0 && box.bottom <= innerHeight;
+    });
+  });
+  const board = page.locator('.sg-canvas .sg-scene');
+  if (await board.count() !== 3) throw new Error('Expected three legacy live artboards');
+  const shots = [];
+  for (const element of await board.all()) shots.push(await element.screenshot());
+  return shots;
 }

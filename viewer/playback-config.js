@@ -16,3 +16,13 @@ export const playback = Object.freeze({
   liveBarIdle: 3000,
   toast: 4000
 });
+
+export const uiMotion = Object.freeze({
+  fast: 120,
+  base: 200,
+  move: 360,
+  exit: 100,
+  wipe: 240,
+  easeOut: 'cubic-bezier(.16, 1, .3, 1)',
+  easeInOut: 'cubic-bezier(.65, 0, .35, 1)'
+});

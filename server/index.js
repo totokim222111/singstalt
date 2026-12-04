@@ -180,7 +180,8 @@ export async function startServer(options = {}) {
       if (fontAsset) {
         const [ , key, file] = fontAsset;
         if (file === 'faces.css') {
-          const css = fontCss(key);
+          const faces = fontCss(key);
+          const css = url.searchParams.get('display') === 'swap' ? faces?.replaceAll('font-display:block', 'font-display:swap') : faces;
           if (css) {
             res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'no-cache' }).end(head ? undefined : css);
             return;

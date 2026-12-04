@@ -2,40 +2,56 @@
 <html lang="ko" data-style="atlas" data-mode="dark">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>싱스탈트</title><link rel="stylesheet" href="/viewer/styles.css">
+<link rel="stylesheet" href="/fonts/noto-serif-kr/faces.css?display=swap">
+<link rel="stylesheet" href="/fonts/wanted-sans/faces.css?display=swap">
+<link rel="stylesheet" href="/fonts/jetbrains-mono/faces.css?display=swap">
+<script src="/viewer/ui-motion.js"></script>
 <script type="module" src="/viewer/document.js"></script></head>
 <body class="sg-workspace">
 <header class="sg-topbar">
-  <a class="sg-home" href="/" aria-label="문서 목록">‹</a>
-  <h1 id="doc-name"></h1>
-  <span class="sg-status"><span class="sg-live-badge" role="img"></span><span id="status" role="status"></span></span>
-  <span class="sg-overlay-switch"><button id="overlay" type="button" role="switch" class="sg-switch" aria-checked="false" aria-labelledby="overlay-label" disabled></button><label id="overlay-label" for="overlay">시안 겹쳐 보기</label></span>
-  <button class="sg-open-live" type="button">캔버스만 보기</button>
-  <button class="sg-open-play" type="button">눌러 보기</button>
-  <form id="export" method="post" target="_blank">
+  <div class="sg-work-identity">
+    <a class="sg-home" href="/" aria-label="문서 목록"><span class="sg-mark" aria-hidden="true"></span></a>
+    <h1 id="doc-name"></h1>
+    <span class="sg-status"><span class="sg-live-badge" role="img"></span><span id="status" role="status"></span></span>
+  </div>
+  <div class="sg-work-actions">
+    <div class="sg-view-modes" role="radiogroup" aria-label="보기" data-mode="canvas">
+      <button type="button" role="radio" data-mode="side" aria-checked="false" tabindex="-1" title="나란히 (1)" disabled>나란히</button>
+      <button type="button" role="radio" data-mode="overlay" aria-checked="false" tabindex="-1" title="겹쳐 (2)" disabled>겹쳐</button>
+      <button type="button" role="radio" data-mode="canvas" aria-checked="true" title="캔버스만 (3)">캔버스만</button>
+    </div>
+    <i class="sg-head-divider" aria-hidden="true"></i>
+    <button id="toggle-layers" type="button" aria-expanded="true" aria-controls="layers-panel">구조</button>
+    <button id="toggle-props" type="button" aria-expanded="true" aria-controls="props-panel">속성</button>
+    <button class="sg-open-live" type="button">크게 보기</button>
+    <button class="sg-open-play" type="button">눌러 보기</button>
+    <form id="export" method="post" target="_blank">
     <button id="export-toggle" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="export-menu">내보내기</button>
     <div id="export-menu" class="sg-menu" role="menu" aria-label="내보내기" hidden>
       <button type="submit" role="menuitem" value="html">HTML</button>
       <button type="submit" role="menuitem" value="pptx">PowerPoint</button>
     </div>
-  </form>
+    </form>
+  </div>
 </header>
+<nav class="sg-frames" aria-label="프레임" title="이전 프레임 (,), 다음 프레임 (.)" hidden></nav>
 <div class="sg-live-title" hidden></div>
 <div class="sg-request" role="status" hidden></div>
 <button class="sg-live-back" type="button" hidden>작업 화면</button>
-<button class="sg-follow" type="button" hidden>따라가기</button>
 <button class="sg-go-live" type="button" hidden>라이브로 돌아가기</button>
-<aside class="sg-layers"><h2>레이어</h2><nav id="layers" aria-label="레이어"></nav></aside>
+<div class="sg-panel-slot sg-layers-slot"><aside class="sg-layers" id="layers-panel"><h2>구조</h2><nav id="layers" aria-label="구조"></nav></aside></div>
 <main class="sg-stage" aria-label="무대">
   <div class="sg-world">
     <div class="sg-artboards"></div>
     <div class="sg-select" hidden></div>
     <div class="sg-outline" hidden><span class="sg-dimensions"></span></div>
-    <div class="sg-cursor" hidden><i aria-hidden="true"></i><span>에이전트</span></div>
+    <div class="sg-cursor" hidden><svg viewBox="0 0 16 20" aria-hidden="true"><path d="M1 1 15 8.5l-6 1.8L6 19Z"/></svg><span>에이전트</span></div>
   </div>
+  <button class="sg-follow" type="button" hidden>따라가기</button>
 </main>
-<aside class="sg-props"><h2>속성</h2><div id="props"></div><div id="tokens"></div></aside>
+<div class="sg-panel-slot sg-props-slot"><aside class="sg-props" id="props-panel"><h2>속성</h2><div class="sg-props-body"><div id="props"></div><div id="tokens"></div></div></aside></div>
 <footer class="sg-timeline" hidden>
-  <div class="sg-play-controls">
+  <div class="sg-play-controls" hidden>
     <button id="restart" class="sg-btn-icon" type="button" aria-label="처음으로"></button>
     <button class="sg-replay sg-btn-icon" type="button" aria-label="처음부터 다시 보기" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button>
     <button id="play" class="sg-primary sg-btn-icon" type="button" aria-label="일시정지"></button>
@@ -49,9 +65,12 @@
       </div>
     </div>
   </div>
-  <div class="sg-track"><div id="marks" aria-hidden="true"></div><div id="segments" aria-hidden="true"></div>
+  <div class="sg-track"><div id="marks" aria-hidden="true"></div>
     <input id="position" type="range" min="0" max="0" value="0" aria-label="재생 위치"></div>
-  <div class="sg-time"><output id="count">조작 0 / 0</output><time id="elapsed" aria-label="경과 시간">00:00</time></div>
+  <div class="sg-readouts">
+    <div class="sg-time"><span class="sg-operation-count">조작 <output id="count">0 / 0</output></span><time id="elapsed" aria-label="경과 시간">00:00</time></div>
+    <button id="zoom" type="button" title="화면에 맞추기 (0)" aria-label="배율 100%, 화면에 맞추기">100%</button>
+  </div>
 </footer>
 <div class="sg-toast" hidden><span role="status">HTML로 내보냈습니다</span><button type="button">열기</button></div>
 </body></html>

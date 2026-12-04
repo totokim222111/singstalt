@@ -1,3 +1,4 @@
+import './ui-motion.js';
 import { isTrashed, showTrashed } from './document-status.js';
 
 const stage = document.querySelector('.sg-prototype-stage');

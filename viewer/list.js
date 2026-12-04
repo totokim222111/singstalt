@@ -51,6 +51,7 @@ function closeMenu(returnFocus) {
   if (!openMenu) return;
   const { button } = openMenu;
   openMenu = null;
+  menu.inert = true;
   menu.hidePopover();
   button.setAttribute('aria-expanded', 'false');
   if (returnFocus && button.isConnected) button.focus({ preventScroll: true });
@@ -85,6 +86,7 @@ function showMenu(id, button) {
   openMenu = { id, button };
   for (const link of menu.querySelectorAll('a')) link.href = '/d/' + id + link.dataset.path;
   button.setAttribute('aria-expanded', 'true');
+  menu.inert = false;
   menu.showPopover();
   updateMenu(item);
   menu.querySelector('a')?.focus({ preventScroll: true });

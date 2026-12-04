@@ -2,8 +2,10 @@
 <html lang="ko" data-style="atlas" data-mode="dark">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>싱스탈트</title><link rel="stylesheet" href="/viewer/styles.css">
-<link rel="stylesheet" href="/fonts/pretendard/pretendardvariable.css">
-<link rel="stylesheet" href="/fonts/jetbrains/index.css">
+<link rel="stylesheet" href="/fonts/noto-serif-kr/faces.css?display=swap">
+<link rel="stylesheet" href="/fonts/wanted-sans/faces.css?display=swap">
+<link rel="stylesheet" href="/fonts/jetbrains-mono/faces.css?display=swap">
+<script src="/viewer/ui-motion.js"></script>
 <script type="module" src="/viewer/library-entry.js"></script></head>
 <body class="sg-library">
 <main>
@@ -14,7 +16,7 @@
     </div>
     <div class="sg-library-tools" id="library-tools">
       <input id="find-name" type="search" placeholder="이름으로 찾기" aria-label="이름으로 찾기">
-      <select id="document-sort" aria-label="정렬"><option value="recent">최근 순</option><option value="name">이름 순</option></select>
+      <label class="sg-sort"><select id="document-sort" aria-label="정렬"><option value="recent">최근 순</option><option value="name">이름 순</option></select></label>
       <div class="sg-view-options" role="group" aria-label="보기 방식">
         <button data-view="cards" type="button">카드</button><button data-view="grid" type="button">격자</button><button data-view="rows" type="button">줄</button>
       </div>
@@ -27,10 +29,10 @@
   <output id="library-error" class="sg-library-empty" role="alert" hidden></output>
   <output id="copy-result" aria-live="polite"></output>
 </main>
-<header><h1>싱스탈트</h1><div class="sg-mcp-address"><code id="endpoint"></code><button id="copy">MCP 주소 복사</button></div></header>
+<header><div class="sg-brand"><span class="sg-mark" aria-hidden="true"></span><h1>싱스탈트</h1></div><div class="sg-mcp-address"><code id="endpoint"></code><button id="copy">주소 복사</button></div></header>
 <div id="document-menu" class="sg-document-menu" role="menu" aria-label="문서 메뉴" popover="manual">
   <a role="menuitem" tabindex="-1" data-path="">열기</a>
-  <a role="menuitem" tabindex="-1" data-path="/live">캔버스만 보기</a>
+  <a role="menuitem" tabindex="-1" data-path="/live">크게 보기</a>
   <a role="menuitem" tabindex="-1" data-path="/play">눌러 보기</a>
   <div id="document-trash-actions" role="none">
     <hr role="separator">

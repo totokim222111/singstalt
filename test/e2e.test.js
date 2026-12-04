@@ -21,6 +21,9 @@ import './live.e2e.js';
 import './record-live.e2e.js';
 import './ming.e2e.js';
 import './list.e2e.js';
+import './view-modes.e2e.js';
+import './restyle.e2e.js';
+import './follow.e2e.js';
 
 /** @typedef {import('../core/scene.js').Box} Box */
 /** @typedef {{document:{id:string},frame:{id:string}}} Created */
@@ -298,15 +301,17 @@ test('Singstalt over Streamable HTTP and Chrome', { timeout: 100000 }, async t =
 
   await t.test('E11 · queue of 200 completes inside 25 seconds', async s => {
     const document = await create('재생 200개');
+    // A recorded root edit gives the live viewer a history position to pause at.
+    await apply(document, [{ op: 'update', id: 'root', props: { fill: '#ededeb' } }], '준비');
     const page = await viewer(document);
     try {
-      await page.locator('#play').click();
+      await page.locator('#position').press('Home');
       for (let batch = 0; batch < 5; batch++) {
         const start = performance.now();
         await apply(document, makeRects(40, batch * 40), '묶음 ' + (batch + 1));
         if (batch === 0) timings.apply_ops_40 = performance.now() - start;
       }
-      await page.waitForFunction(() => window.document.querySelector('#count')?.textContent === '조작 0 / 200');
+      await page.waitForFunction(() => window.document.querySelector('#count')?.textContent === '0 / 201');
       const start = performance.now();
       await page.locator('#play').click();
       await page.waitForFunction(selector => window.document.querySelector('.sg-scene')?.shadowRoot?.querySelectorAll(selector).length === 200,
@@ -318,7 +323,6 @@ test('Singstalt over Streamable HTTP and Chrome', { timeout: 100000 }, async t =
   });
 
   await t.test('E12 · timeline input seeks to exactly 10 operations and the end', async s => {
-    await livePage.locator('#play').click();
     const slider = livePage.locator('#position');
     await slider.focus();
     await slider.press('Home');
@@ -349,8 +353,10 @@ test('Singstalt over Streamable HTTP and Chrome', { timeout: 100000 }, async t =
     const rows = await log(document, 'ops');
     const page = await viewer(document);
     try {
+      await page.locator('#position').press('Home');
       await page.locator('#speed').click();
       await page.getByRole('menuitemradio', { name: '즉시' }).click();
+      await page.getByRole('button', { name: '라이브로 돌아가기' }).click();
       await apply(document, makeRects(5, 3), '다음 묶음');
       await page.waitForFunction(selector => window.document.querySelector('.sg-scene')?.shadowRoot?.querySelectorAll(selector).length === 8, sceneChildren);
       await callJson(client, 'undo', { document, batches: 1 });
@@ -373,13 +379,13 @@ test('Singstalt over Streamable HTTP and Chrome', { timeout: 100000 }, async t =
     s.diagnostic('external origin ' + response.status + '; .json path rejected');
   });
 
-  await t.test('viewer status, overlay and export use the live document', async () => {
+  await t.test('viewer status, overlay radio and export use the live document', async () => {
     const page = await viewer(art);
     try {
       await callJson(client, 'set_status', { document: art, text: '검수 중' });
       await page.getByText('검수 중', { exact: true }).waitFor();
-      await page.getByRole('switch', { name: '시안 겹쳐 보기' }).click();
-      assert(await page.locator('#sample-overlay').isVisible());
+      await page.getByRole('radio', { name: '겹쳐', exact: true }).click();
+      await page.locator('#sample-overlay').waitFor();
       // 내보내기 버튼은 이제 HTML과 PowerPoint를 고르는 메뉴를 연다.
       await page.getByRole('button', { name: '내보내기' }).click();
       const popupEvent = page.waitForEvent('popup');

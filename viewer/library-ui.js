@@ -96,6 +96,16 @@ export function discardPreview(preview) {
   previews.delete(preview);
 }
 
+/** @param {HTMLImageElement} image @param {string} source */
+function loadPreview(image, source) {
+  if (image.getAttribute('src') === source) return;
+  delete image.dataset.loaded;
+  image.src = source;
+  void image.decode().then(() => {
+    if (image.getAttribute('src') === source) image.dataset.loaded = '';
+  }, () => {});
+}
+
 /** @param {HTMLElement} preview @param {Listing} item */
 export function setPreview(preview, item) {
   const saved = previews.get(preview);
@@ -110,7 +120,7 @@ export function setPreview(preview, item) {
       const image = existing?.classList.contains('sg-composite-preview') ? existing : make('img');
       image.className = 'sg-composite-preview';
       image.alt = '';
-      if (image.getAttribute('src') !== state.item.thumbnail) image.src = state.item.thumbnail;
+      loadPreview(image, state.item.thumbnail);
       reorder(preview, [image]);
       return;
     }
@@ -126,7 +136,7 @@ export function setPreview(preview, item) {
       image.style.width = tile.w + 'px';
       image.style.height = tile.h + 'px';
       const source = state.item.thumbnail + '&frame=' + encodeURIComponent(tile.id);
-      if (image.getAttribute('src') !== source) image.src = source;
+      loadPreview(image, source);
       return image;
     }));
   } };

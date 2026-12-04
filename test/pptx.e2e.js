@@ -169,7 +169,7 @@ test('edit-friendly PowerPoint export through MCP and viewer', { timeout:120000 
     const menu = page.getByRole('menu',{ name:'내보내기' });
     assert.deepEqual(await menu.getByRole('menuitem').allTextContents(),['HTML','PowerPoint']);
     await page.keyboard.press('Escape');
-    assert.equal(await menu.isVisible(),false);
+    await page.locator('#export-menu').waitFor({ state:'hidden' });
     assert.equal(await toggle.getAttribute('aria-expanded'),'false');
     await toggle.click();
     const popupEvent = page.waitForEvent('popup');

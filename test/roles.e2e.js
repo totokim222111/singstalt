@@ -255,6 +255,8 @@ test('Roles, states, navigation and pixel-based layout checks', { timeout: 90000
     const bytes = await readFile(join(entry.dir,'ops.jsonl'));
     await page.goto(app.origin + '/d/' + doc);
     await page.locator('.sg-open-play').click();
+    await page.waitForURL('**/play');
+    await page.locator('html:not(:active-view-transition)').waitFor();
     const scene = page.frameLocator('iframe');
     await stateExercise(scene.locator(layer(refs.button)), scene.locator(layer(refs.buttonText)));
     await page.keyboard.press('Tab');
@@ -263,6 +265,7 @@ test('Roles, states, navigation and pixel-based layout checks', { timeout: 90000
     assert.equal(await scene.getByRole('textbox',{name:'목적지'}).inputValue(),'양평 두물머리');
     await scene.getByRole('navigation').last().getByRole('link',{name:'예약',exact:true}).click();
     await page.getByRole('heading',{name:'예약',exact:true}).waitFor();
+    await page.locator('html:not(:active-view-transition)').waitFor();
     await toggleExercise(scene);
     await page.getByRole('link',{name:'처음 화면으로'}).click();
     await page.getByRole('heading',{name:'홈',exact:true}).waitFor();

@@ -440,7 +440,7 @@ test('Document list and trash in Chrome', { timeout: 115000 }, async t => {
       await page.keyboard.press(key);
       assert.equal(await page.locator(':focus').innerText(), '열기');
       await page.keyboard.press('ArrowDown');
-      assert.equal(await page.locator(':focus').innerText(), '캔버스만 보기');
+      assert.equal(await page.locator(':focus').innerText(), '크게 보기');
       await page.keyboard.press('ArrowUp');
       assert.equal(await page.locator(':focus').innerText(), '열기');
       await page.keyboard.press('Escape');
@@ -518,7 +518,7 @@ test('Document list and trash in Chrome', { timeout: 115000 }, async t => {
     assert.equal(await page.evaluate(() => scrollY), offset);
     assert.equal(await search.inputValue(), '시안');
     assert(await row(page, 'proof-9').getByRole('checkbox').isChecked());
-    assert.equal(await page.locator(':focus').innerText(), '캔버스만 보기');
+    assert.equal(await page.locator(':focus').innerText(), '크게 보기');
     assert(await page.getByRole('menu', { name: '문서 메뉴' }).isVisible());
     assert.deepEqual(errors, []);
     s.diagnostic(polls + ' refreshes, scrollY ' + offset + ' px preserved');

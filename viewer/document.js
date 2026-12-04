@@ -1,9 +1,11 @@
 import { applyOperation, makeScene, operationId, rootOf, roots } from '../core/scene.js';
 import { playback } from './playback-config.js';
-import { Stage, element, delay } from './stage.js';
+import { Stage, element, delay, operationFrame } from './stage.js';
+import { Workspace } from './workspace.js';
 import { loadSceneFonts } from './fonts.js';
 import { showLiveBadge } from './live-badge.js';
 import { isTrashed, showTrashed } from './document-status.js';
+import { Timeline } from './timeline.js';
 
 /** @typedef {import('../core/scene.js').Scene} Scene */
 /** @typedef {import('../core/scene.js').Operation} Operation */
@@ -22,17 +24,15 @@ const speed = /** @type {HTMLButtonElement} */ (element('#speed'));
 const menu = element('#speed-menu');
 const speedItems = [...menu.querySelectorAll('button')];
 const position = /** @type {HTMLInputElement} */ (element('#position'));
-const overlay = /** @type {HTMLButtonElement} */ (element('#overlay'));
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const follow = element('.sg-follow');
 const goLive = element('.sg-go-live');
 const query = new URLSearchParams(location.search);
-const stage = new Stage(doc, live, !live || query.get('sample') === '1',
-  select, () => { if (live) follow.hidden = false; });
-if (query.get('tilt') === '1') stage.view.dataset.tilt = '1';
+const stage = live ? new Stage(doc, true, query.get('sample') === '1', select, syncFollow) :
+  new Workspace(doc, select, syncFollow);
+if (live && query.get('tilt') === '1') stage.view.dataset.tilt = '1';
 const request = live ? element('.sg-request') : null;
 if (!live) element('.sg-request').remove();
-const kindIcons = { frame: 'frame', text: 'type', rect: 'square', ellipse: 'circle', line: 'minus', image: 'image', icon: 'shapes', svg: 'code-xml' };
 const icons = /** @type {Record<string,import('../core/scene.js').IconParts>} */ (await (await fetch('/api/viewer-icons')).json());
 const namespace = 'http://www.w3.org/2000/svg';
 
@@ -85,6 +85,9 @@ let barTimer = 0;
 let overviewTimer = 0;
 let toastTimer = 0;
 const bar = element('.sg-timeline');
+const timeline = live ? null : new Timeline(element('.sg-track'), position);
+const controls = element('.sg-play-controls');
+const collapsedLayers = new Set();
 const badge = element('.sg-live-badge');
 const toast = element('.sg-toast');
 const replay = element('.sg-replay');
@@ -108,18 +111,30 @@ if (live) {
   const back = element('.sg-live-back');
   back.hidden = false;
   back.addEventListener('click', () => location.assign(workUrl));
-  for (const selector of ['.sg-topbar', '.sg-layers', '.sg-props']) element(selector).hidden = true;
+  for (const selector of ['.sg-topbar', '.sg-layers-slot', '.sg-props-slot']) element(selector).hidden = true;
   document.body.classList.add('sg-live');
   bar.classList.replace('sg-timeline', 'sg-live-bar');
+  const readouts = element('.sg-readouts');
+  readouts.replaceWith(element('.sg-time'));
   restart.hidden = true;
   replay.hidden = false;
+  controls.hidden = false;
   element('#elapsed').hidden = true;
   window.addEventListener('pointermove', showBar);
   window.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !event.defaultPrevented) location.assign(workUrl);
-    else showBar();
+    else {
+      if (event.key === '0' && !event.defaultPrevented && !event.altKey && !event.ctrlKey && !event.metaKey &&
+          !(event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]'))) {
+        stage.resumeFollow();
+        event.preventDefault();
+        void pump();
+      }
+      showBar();
+    }
   });
-  bar.addEventListener('focusout', showBar);
+  // 막대가 스스로 숨으면서 안의 단추가 초점을 잃은 것이면 다시 띄우지 않는다.
+  bar.addEventListener('focusout', () => { if (!bar.hidden) showBar(); });
   showBar();
 } else bar.hidden = false;
 
@@ -132,6 +147,7 @@ const exportItems = [...exportMenu.querySelectorAll('button')];
 /** @param {boolean} open */
 function showExportMenu(open) {
   exportMenu.hidden = !open;
+  exportMenu.inert = !open;
   exportToggle.setAttribute('aria-expanded',String(open));
   if (open) exportItems[0].focus();
 }
@@ -163,19 +179,24 @@ exportForm.addEventListener('submit', event => {
   showExportMenu(false);
   exportToggle.focus();
 });
-overlay.addEventListener('click', () => {
-  const checked = overlay.getAttribute('aria-checked') !== 'true';
-  overlay.setAttribute('aria-checked', String(checked));
-  stage.setOverlay(checked);
+follow.addEventListener('click', () => {
+  stage.resumeFollow();
+  void pump();
 });
-follow.addEventListener('click', () => { follow.hidden = true; stage.resumeFollow(); });
 play.addEventListener('click', () => {
   if (broadcasting()) return;
+  if (cursor === operations.length && !running) {
+    playing = true;
+    historical = false;
+    stage.resumeFollow();
+    void seek(0);
+    return;
+  }
   playing = !playing;
   if (!playing) {
     historical = cursor < operations.length;
     running?.abort();
-  }
+  } else stage.resumeFollow();
   syncPosition();
   void pump();
 });
@@ -188,6 +209,7 @@ restart.addEventListener('click', () => {
 });
 replay.addEventListener('click', () => {
   if (broadcasting()) return;
+  stage.resumeFollow();
   seek(0);
   historical = newer = false;
   playing = true;
@@ -196,8 +218,10 @@ replay.addEventListener('click', () => {
 });
 position.addEventListener('input', () => {
   if (broadcasting()) return;
-  playing = false;
-  seek(Number(position.value));
+  const index = Number(position.value);
+  historical = index < operations.length;
+  playing = documentState === 'live' && !historical;
+  seek(index);
   historical = cursor < operations.length;
   if (!historical) newer = false;
   syncPosition();
@@ -205,12 +229,14 @@ position.addEventListener('input', () => {
 goLive.addEventListener('click', () => {
   historical = newer = false;
   playing = true;
+  stage.resumeFollow();
   seek(operations.length);
 });
 
 /** @param {boolean} open @param {boolean} [focus] */
 function showMenu(open, focus = true) {
   menu.hidden = !open;
+  menu.inert = !open;
   speed.setAttribute('aria-expanded', String(open));
   if (open) speedItems.find(item => item.dataset.speed === speed.value)?.focus();
   else if (focus) speed.focus();
@@ -284,6 +310,7 @@ function fields(container, terms) {
     if (container === tokens) term.title = label;
     const detail = document.createElement('dd');
     detail.textContent = value;
+    detail.classList.toggle('sg-numeric', /^(?:[\d.,% /×-]+(?: px)?|#[\da-f]{3,8})$/i.test(value));
     if (/^#[\da-f]{3,8}$/i.test(value)) {
       detail.dataset.color = value;
       detail.style.setProperty('--swatch', value);
@@ -294,12 +321,13 @@ function fields(container, terms) {
 }
 
 function refreshSelection() {
+  const liveActive = documentState === 'live' && !historical ? active : '';
   stage.setSelection(active === selected ? '' : selected);
   if (live) return;
   const id = active || selected || inspected;
   for (const row of list.querySelectorAll('button')) {
-    row.classList.toggle('is-active', row.dataset.id === active);
-    row.setAttribute('aria-current', row.dataset.id === selected ? 'true' : 'false');
+    row.classList.toggle('is-active', row.dataset.id === liveActive);
+    if (!row.classList.contains('sg-layer-toggle')) row.setAttribute('aria-current', row.dataset.id === selected ? 'true' : 'false');
   }
   const node = (pending ?? scene)?.nodes[id];
   if (!node) { props.replaceChildren(); return; }
@@ -341,24 +369,38 @@ function renderLayers() {
   const view = document.createDocumentFragment();
   const focused = document.activeElement instanceof HTMLButtonElement && list.contains(document.activeElement) ?
     document.activeElement.dataset.id : null;
+  const focusedToggle = document.activeElement?.classList.contains('sg-layer-toggle');
   /** @param {string} id @param {number} level */
   function add(id, level) {
     const node = current.nodes[id];
+    const children = current.children[id];
+    const branch = children.length > 0;
+    const line = document.createElement('div');
+    line.className = 'sg-layer-line';
+    line.style.setProperty('--level', String(Math.min(12, level)));
     const row = document.createElement('button');
+    row.className = 'sg-layer-name';
     row.dataset.id = id;
-    row.style.setProperty('--level', String(Math.min(12, level)));
-    const mark = document.createElement('span');
-    mark.className = 'sg-type';
-    mark.dataset.type = node.type;
-    mark.append(icon(kindIcons[node.type]));
-    const name = document.createElement('span');
-    name.textContent = node.name;
-    row.append(mark, name);
+    row.textContent = node.name;
     row.addEventListener('click', () => select(id));
-    view.append(row);
-    for (const child of current.children[id]) add(child, level + 1);
+    if (branch) {
+      line.classList.add('sg-layer-branch');
+      const toggle = document.createElement('button');
+      toggle.className = 'sg-layer-toggle';
+      toggle.dataset.id = id;
+      toggle.setAttribute('aria-label', node.name + ' 하위 구조');
+      toggle.setAttribute('aria-expanded', String(!collapsedLayers.has(id)));
+      toggle.addEventListener('click', () => {
+        if (!collapsedLayers.delete(id)) collapsedLayers.add(id);
+        renderLayers();
+      });
+      line.append(toggle);
+    }
+    line.append(row);
+    view.append(line);
+    if (!collapsedLayers.has(id)) for (const child of children) add(child, level + 1);
   }
-  const scroll = element('.sg-layers').scrollTop;
+  const scroll = list.scrollTop;
   for (const frame of roots(current)) add(frame.id, 0);
   if (Object.keys(current.nodes).length === roots(current).length) {
     const empty = document.createElement('p');
@@ -367,25 +409,28 @@ function renderLayers() {
     view.append(empty);
   }
   list.replaceChildren(view);
-  if (focused) /** @type {HTMLElement|null} */ (list.querySelector('button[data-id="' + CSS.escape(focused) + '"]'))?.focus({ preventScroll: true });
-  element('.sg-layers').scrollTop = scroll;
+  if (focused) /** @type {HTMLElement|null} */ (list.querySelector((focusedToggle ? '.sg-layer-toggle' : '.sg-layer-name') +
+    '[data-id="' + CSS.escape(focused) + '"]'))?.focus({ preventScroll: true });
+  list.scrollTop = scroll;
   refreshSelection();
   if (active && !focused) {
-    const row = list.querySelector('.is-active');
-    const panel = element('.sg-layers').getBoundingClientRect();
+    const row = list.querySelector('.sg-layer-name.is-active');
+    const panel = list.getBoundingClientRect();
     const layout = row?.getBoundingClientRect();
-    if (layout && (layout.top < panel.top || layout.bottom > panel.bottom)) {
-      row?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    }
+    if (layout && layout.top < panel.top) list.scrollTop += layout.top - panel.top;
+    else if (layout && layout.bottom > panel.bottom) list.scrollTop += layout.bottom - panel.bottom;
   }
 }
 
 function renderTokens() {
   if (!scene || live) return;
-  const heading = document.createElement('h2');
-  heading.textContent = '토큰';
-  tokens.replaceChildren(heading);
+  tokens.replaceChildren();
   const { colors, fonts, numbers } = scene.document.tokens;
+  const palette = document.createElement('div');
+  palette.className = 'sg-token-colors';
+  const heading = document.createElement('h3');
+  heading.textContent = '토큰';
+  const values = document.createElement('div');
   for (const [name, color] of Object.entries(colors)) {
     const swatch = document.createElement('i');
     swatch.style.backgroundColor = color;
@@ -393,37 +438,35 @@ function renderTokens() {
     const value = document.createElement('code');
     value.textContent = color;
     const term = document.createElement('span');
+    term.className = 'sg-token-name';
     term.textContent = term.title = name;
+    swatch.title = name;
     row.className = 'sg-swatch';
-    row.append(swatch, term, value);
-    tokens.append(row);
+    row.append(term, swatch, value);
+    values.append(row);
   }
-  fields(tokens, [['글꼴', fonts.join(', ')]]);
-  if (numbers) fields(tokens, Object.entries(numbers).map(([name, value]) => [name, value + ' px']));
+  if (values.childElementCount) {
+    palette.append(heading, values);
+    tokens.append(palette);
+  }
+  const fieldsToShow = /** @type {Array<[string,string]>} */ ([]);
+  if (fonts.length) fieldsToShow.push(['글꼴', fonts.join(', ')]);
+  for (const [name, value] of Object.entries(numbers ?? {})) fieldsToShow.push([name, value + ' px']);
+  if (fieldsToShow.length) fields(tokens, fieldsToShow);
 }
 
 function renderTrack() {
-  const ticks = document.createDocumentFragment(), labels = document.createDocumentFragment();
-  let offset = 0;
-  for (const batch of batches) {
-    if (batch.label) {
-      const label = document.createElement('span');
-      label.textContent = batch.label;
-      label.title = batch.label;
-      label.style.left = offset / operations.length * 100 + '%';
-      label.style.width = batch.ops.length / operations.length * 100 + '%';
-      labels.append(label);
-    }
-    for (let index = 0; index < batch.ops.length; index++) {
-      const tick = document.createElement('i');
-      tick.style.left = (offset + 1) / operations.length * 100 + '%';
-      ticks.append(tick);
-      offset++;
-    }
-  }
-  element('#marks').replaceChildren(ticks);
-  element('#segments').replaceChildren(labels);
+  timeline?.render(batches);
   syncPosition();
+}
+
+function syncFollow() {
+  const liveDocument = documentState === 'live';
+  follow.hidden = stage.following || !(liveDocument || (playing && (running || cursor < operations.length)));
+  if (stage instanceof Workspace) {
+    stage.drawingFrame = playing && (Boolean(running) || (liveDocument && !historical));
+    stage.syncFrames();
+  }
 }
 
 function syncPosition() {
@@ -431,36 +474,57 @@ function syncPosition() {
   position.value = String(cursor);
   element('.sg-track').style.setProperty('--progress', (operations.length ? cursor / operations.length * 100 : 0) + '%');
   position.setAttribute('aria-valuetext', cursor + ' / ' + operations.length);
-  element('#count').textContent = '조작 ' + cursor + ' / ' + operations.length;
+  const following = documentState === 'live' && !historical;
+  element('#count').textContent = !live && following ? String(cursor) : cursor + ' / ' + operations.length;
+  if (!live) {
+    if (controls.hidden !== following) {
+      if (following) {
+        if (controls.contains(document.activeElement)) position.focus();
+        showMenu(false, false);
+      }
+      controls.hidden = following;
+    }
+    document.body.toggleAttribute('data-agent-live', following);
+    timeline?.update(cursor, following);
+  }
   const playbackState = playing && cursor < operations.length ? 'playing' : 'idle';
   if (bar.dataset.playback !== playbackState) {
     bar.dataset.playback = playbackState;
     if (live) showBar();
   }
-  for (const [index, tick] of [...element('#marks').children].entries()) tick.classList.toggle('is-past', index < cursor);
   const ms = elapsed[cursor] ?? cursor * (playback.cursorMin + playback.appear + playback.rest);
   const secs = Math.floor(ms / 1000);
   element('#elapsed').textContent = String(Math.floor(secs / 60)) + ':' + String(secs % 60).padStart(2, '0');
-  const label = playing ? '일시정지' : '재생';
+  const pausable = playing && (Boolean(running) || cursor < operations.length);
+  const label = pausable ? '일시정지' : '재생';
   if (play.getAttribute('aria-label') !== label || !play.firstChild) {
     play.setAttribute('aria-label', label);
-    play.replaceChildren(playing ? playbackIcons.playing : playbackIcons.paused);
+    play.replaceChildren(pausable ? playbackIcons.playing : playbackIcons.paused);
   }
-  goLive.hidden = broadcasting() || !newer;
+  goLive.hidden = live || documentState !== 'live' || !(historical || newer);
+  syncFollow();
 }
 
-/** @param {number} index */
-async function seek(index) {
+/** @param {number} index @param {boolean} [focus] */
+async function seek(index, focus = true) {
   if (!initial) return;
   clearTimeout(overviewTimer);
   running?.abort();
-  stage.clearMotion();
+  stage.resetPointer();
   active = '';
   pending = pendingBox = null;
   cursor = Math.min(index, operations.length);
   liveFrom = operations.length;
   catchingUp = false;
-  const next = operations.slice(0, cursor).reduce(applyOperation, initial);
+  let next = initial;
+  let frame = next.document.root;
+  for (let i = 0; i < cursor; i++) {
+    const op = operations[i];
+    const before = next;
+    next = applyOperation(before, op);
+    frame = operationFrame(op, before, next) || frame;
+  }
+  if (!next.nodes[frame]) frame = next.document.root;
   const version = ++seekVersion;
   const ready = loadSceneFonts(Object.values(next.nodes), next);
   seeking = Boolean(ready);
@@ -481,9 +545,8 @@ async function seek(index) {
   if (!scene.nodes[selected]) selected = '';
   if (!scene.nodes[inspected]) inspected = scene.document.root;
   stage.render(scene);
-  const last = operations[cursor - 1];
-  const id = last ? operationId(last) : scene.document.root;
-  if (scene.nodes[id]) stage.follow(rootOf(scene, id).id, stage.arrangement, false, true);
+  if (focus) stage.follow(frame, stage.arrangement, false, true);
+  else stage.followFrame = frame;
   renderLayers();
   renderTokens();
   syncPosition();
@@ -498,6 +561,7 @@ async function pump() {
   if (seeking || running || !playing || !scene || cursor >= operations.length) return;
   running = new AbortController();
   bar.dataset.drawing = 'true';
+  syncFollow();
   const { signal } = running;
   try {
     while (!signal.aborted && playing && scene && cursor < operations.length) {
@@ -541,7 +605,10 @@ async function pump() {
       }
     }
     if (cursor >= operations.length) catchingUp = false;
-    if (cursor >= operations.length && historical) { historical = newer = false; syncPosition(); }
+    if (cursor >= operations.length && historical) {
+      historical = newer = false;
+      syncPosition();
+    }
   } catch (error) {
     playing = false;
     status.textContent = String(error);
@@ -555,6 +622,7 @@ async function pump() {
       renderLayers();
     } else refreshSelection();
     delete bar.dataset.drawing;
+    syncPosition();
     void pump();
   }
 }
@@ -596,12 +664,12 @@ function receive(event) {
     liveStatus = event.status;
     showRequest(event.request);
     stage.setSamples(event.samples);
-    overlay.disabled = !Object.values(event.samples).some(Boolean);
     if (keepPosition) newer ||= event.batches.length > previous.length;
     else historical = newer = false;
     if (first && event.initial.speed) chooseSpeed(String(event.initial.speed));
     elapsed = [0];
-    seek(keepPosition ? cursor : first && event.initial.speed && !live ? 0 : operations.length);
+    seek(keepPosition ? cursor : first && event.initial.speed && !live ? 0 : operations.length,
+      !first || live || documentState === 'live');
     renderTokens();
     renderTrack();
     void pump();
@@ -614,10 +682,13 @@ function receive(event) {
     void pump();
   } else if (event.type === 'sample') {
     stage.setSamples({ ...stage.samples, [event.frame]: event.sample });
-    overlay.disabled = !Object.values(stage.samples).some(Boolean);
   } else if (event.type === 'status') {
     liveStatus = event.status;
     if (event.state && updateDocumentState(event.state)) void seek(operations.length);
+    else if (stage instanceof Workspace) {
+      refreshSelection();
+      syncPosition();
+    }
   } else if (event.type === 'request') {
     showRequest(event.request);
   } else if (event.type === 'export' && !live) {
